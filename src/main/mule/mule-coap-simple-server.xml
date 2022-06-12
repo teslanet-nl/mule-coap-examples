@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
+	<coap:server-config name="CoAP_Server" doc:name="CoAP Server" >
+		<coap:endpoint >
+			<coap:udp-endpoint >
+				<coap:socket-params bindToPort="5683" />
+			</coap:udp-endpoint>
+		</coap:endpoint>
+		<coap:resources >
+			<coap:resource resourceName="my_first_resource" get="true" put="true">
+				<coap:core-info-config title="The first resource of this server." ct="0" />
+				<coap:sub-resources />
+			</coap:resource>
+			<coap:resource resourceName="my_second_resource" get="true" put="true" />
+		</coap:resources>
+	</coap:server-config>
+	<flow name="mule-coap-examples-server-first-get" doc:id="8eda1f07-4639-476d-bd29-a69501874da7" >
+		<coap:listener doc:name="listen to GET requests on my first resource" config-ref="CoAP_Server" pathPattern="/my_first_resource" get="true"/>
+		<logger level="INFO" doc:name="Log received request" doc:id="482c7e64-f578-4f6d-b806-707216c2550b" />
+		<set-payload value="My first resource content" doc:name="return My first resource content" doc:id="2141667b-b605-451d-b357-f9fb56ef97de" mimeType="text/plain"/>
+	</flow>
+	<flow name="mule-coap-examples-server-first-put" doc:id="49b7681f-bc73-4d39-9952-a5fb03cf42f0" >
+		<coap:listener doc:name="listen to PUT requests on my first resource" config-ref="CoAP_Server" pathPattern="/my_first_resource" put="true">
+			<coap:response responseCode="CONTENT" />
+		</coap:listener>
+		<logger level="INFO" doc:name="Log received request" doc:id="33ee581b-07b7-44ea-a574-1583af3c371a" />
+		<set-payload doc:name="return empty content" doc:id="c4de94ee-cafc-43b5-a4c5-e29afff4e898" mimeType="text/plain" value="#['']"/>
+	</flow>
+</mule>

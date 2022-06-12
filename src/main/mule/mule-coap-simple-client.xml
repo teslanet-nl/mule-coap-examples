@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:coap="http://www.teslanet.nl/schema/mule/coap"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="d8c48a9a-0cab-41d0-9ea2-35619351b3cc" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<coap:client-config name="CoAP_Client" doc:name="CoAP Client" host="127.0.0.1" path="/my_first_resource" throwExceptionOnErrorResponse="false"/>
+	
+	<coap:client-config name="CoAP_Client1" doc:name="CoAP Client" >
+		<coap:endpoint >
+			<coap:udp-endpoint >
+				<coap:udp-params />
+				<coap:exchange-params />
+				<coap:blockwise-params />
+			</coap:udp-endpoint>
+		</coap:endpoint>
+	</coap:client-config>
+	<flow name="mule-coap-simple-client-get-flow" doc:id="b0388aae-0ba1-4fcc-be7a-2d52d823f080" >
+		<http:listener doc:name="Listener" doc:id="99678205-35aa-4d47-95df-a3bb33af1114" config-ref="HTTP_Listener_config" path="/simple/get"/>
+		<coap:request doc:name="GET my_first_resource" config-ref="CoAP_Client1" requestCode="GET">
+			<coap:request-options />
+		</coap:request>
+		<logger level="INFO" doc:name="Log response" doc:id="a3c8f23c-31df-49ce-bbd0-fede68462a9d" />
+	</flow>
+	
+	   <flow name="mule-coap-simple-client-put-flow" doc:id="42baee28-dfa0-428e-921b-9e3a87ed7da5" >
+        <http:listener doc:name="Listener" doc:id="b7e63a53-2123-4beb-8f73-9c7769b49cc9" config-ref="HTTP_Listener_config" path="/simple/put"/>
+        <set-payload value="Some content to put." doc:name="Set content to put" doc:id="f7598478-f5db-4c17-98c0-7adabfec1f7b" />
+		<coap:request doc:name="PUT my_first_resource" config-ref="CoAP_Client" requestCode="PUT">
+		</coap:request>
+        <logger level="INFO" doc:name="Log response" doc:id="98085007-d368-457a-b991-f54aceebc54a" />
+		<set-payload value="#[attributes.responseCode]" doc:name="return the CoAP response code" doc:id="c9b829d5-2655-403a-a1b9-1e1038dd7ebd" mimeType="text/plain"/>
+    </flow>
+</mule>
