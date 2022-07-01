@@ -15,7 +15,7 @@
 
 		<app.runtime>4.4.0-20220420</app.runtime>
 		<mule.maven.plugin.version>3.5.4</mule.maven.plugin.version>
-        <mule.coap.connector.version>2.0.0-RC3-T1-SNAPSHOT</mule.coap.connector.version>
+        <mule.coap.connector.version>2.0.0</mule.coap.connector.version>
 	</properties>
 
 	<build>
