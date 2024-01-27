@@ -5,34 +5,62 @@
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
-	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="d8c48a9a-0cab-41d0-9ea2-35619351b3cc" >
+
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="d8c48a9a-0cab-41d0-9ea2-35619351b3cc" basePath="/example">
 		<http:listener-connection host="0.0.0.0" port="8081" />
 	</http:listener-config>
-	<coap:client-config name="CoAP_Client" doc:name="CoAP Client" host="127.0.0.1" path="/my_first_resource" throwExceptionOnErrorResponse="false"/>
 	
-	<coap:client-config name="CoAP_Client1" doc:name="CoAP Client" >
-		<coap:endpoint >
-			<coap:udp-endpoint >
-				<coap:udp-params />
-				<coap:exchange-params />
-				<coap:blockwise-params />
-			</coap:udp-endpoint>
-		</coap:endpoint>
+	<coap:client-config name="CoAP_Client" doc:name="CoAP Client" host="127.0.0.1" path="/my_first_resource" throwExceptionOnErrorResponse="false">
+		<coap:endpoint udpEndpoint="Udp_endpoint" />
 	</coap:client-config>
-	<flow name="mule-coap-simple-client-get-flow" doc:id="b0388aae-0ba1-4fcc-be7a-2d52d823f080" >
-		<http:listener doc:name="Listener" doc:id="99678205-35aa-4d47-95df-a3bb33af1114" config-ref="HTTP_Listener_config" path="/simple/get"/>
-		<coap:request doc:name="GET my_first_resource" config-ref="CoAP_Client1" requestCode="GET">
+		
+	<coap:client-config name="CoAP_Client1" doc:name="CoAP Client" host="californium.eclipseprojects.io" port="5683" >
+		<coap:endpoint udpEndpoint="Udp_endpoint" />
+	</coap:client-config>
+	
+	<coap:udp-endpoint name="Udp_endpoint" doc:name="Udp endpoint" logCoapMessages="true" >
+		<coap:log-health-status healthStatusInterval="60" />
+	</coap:udp-endpoint>
+
+
+	<flow name="mule-coap-simple-client-eclipseprojects" doc:id="929b9e76-03b8-48f9-b070-65e8218a3cf3" >
+		<http:listener doc:name="Listener" doc:id="fff6ab9c-23e4-4ae8-b8f5-645a10bc1f45" config-ref="HTTP_Listener_config" path="/eclipseprojects"/>
+		<coap:request doc:name="GET eclipseprojects test" config-ref="CoAP_Client1" requestCode="GET" path="/test">
 			<coap:request-options />
 		</coap:request>
-		<logger level="INFO" doc:name="Log response" doc:id="a3c8f23c-31df-49ce-bbd0-fede68462a9d" />
+		<logger level="INFO" doc:name="Log response" doc:id="3aeb9f7f-6066-463d-b532-7a1cad830873" />
+	</flow>
+
+
+	<flow name="mule-coap-simple-client-get-flow" doc:id="10bee27c-b490-4b8f-bc6f-dadc443cce92" >
+		<http:listener doc:name="Listener" doc:id="11c2611c-a0d2-4432-ade6-304530c21556" config-ref="HTTP_Listener_config" path="/simple/get"/>
+		<coap:request doc:name="GET my_first_resource" config-ref="CoAP_Client" requestCode="GET">
+			<coap:request-options />
+		</coap:request>
+		<logger level="INFO" doc:name="Log response" doc:id="f0009636-cbd6-4d88-b0f1-7ecc9e53d2a8" />
 	</flow>
 	
-	   <flow name="mule-coap-simple-client-put-flow" doc:id="42baee28-dfa0-428e-921b-9e3a87ed7da5" >
-        <http:listener doc:name="Listener" doc:id="b7e63a53-2123-4beb-8f73-9c7769b49cc9" config-ref="HTTP_Listener_config" path="/simple/put"/>
-        <set-payload value="Some content to put." doc:name="Set content to put" doc:id="f7598478-f5db-4c17-98c0-7adabfec1f7b" />
+	<flow name="mule-coap-simple-client-put-flow" doc:id="ad2af8dd-f381-46a4-ba4e-f3604a8ccb26" >
+        <http:listener doc:name="Listener" doc:id="03508129-bf1d-4afa-9d51-d20a03301ea5" config-ref="HTTP_Listener_config" path="/simple/put"/>
+        <set-payload value="Some content to put." doc:name="Set content to put" doc:id="c4572430-1205-47cb-94bd-cbb3c67c5522" />
 		<coap:request doc:name="PUT my_first_resource" config-ref="CoAP_Client" requestCode="PUT">
 		</coap:request>
-        <logger level="INFO" doc:name="Log response" doc:id="98085007-d368-457a-b991-f54aceebc54a" />
-		<set-payload value="#[attributes.responseCode]" doc:name="return the CoAP response code" doc:id="c9b829d5-2655-403a-a1b9-1e1038dd7ebd" mimeType="text/plain"/>
+        <logger level="INFO" doc:name="Log response" doc:id="9891aa19-e0bc-4fda-83fc-b1da49376118" />
+		<set-payload value="#[attributes.responseCode]" doc:name="return the CoAP response code" doc:id="c67b7674-8445-46ec-a2d0-31957b97c189" mimeType="text/plain"/>
     </flow>
+    
+	<flow name="mule-coap-simple-client-get2-flow" doc:id="fb691bad-47c9-4d73-8b0e-ff8e0d7d70e0" >
+		<http:listener doc:name="Listener" doc:id="bca693c8-3690-4ae3-be6f-55dfede08312" config-ref="HTTP_Listener_config" path="/simple/get2"/>
+		<coap:request doc:name="GET my_second_resource" config-ref="CoAP_Client" requestCode="GET" path="/my_second_resource" />
+		<logger level="INFO" doc:name="Log response" doc:id="e0ba904f-4001-4f4b-a812-236e57d55bda" />
+	</flow>
+	
+	<flow name="mule-coap-simple-client-put2-flow" doc:id="c67bdd10-34c3-44f1-8c91-fc5c8656eca7" >
+        <http:listener doc:name="Listener" doc:id="3dcc5009-a384-4cc4-9fde-214913313970" config-ref="HTTP_Listener_config" path="/simple/put2"/>
+        <set-payload value="Some content to put." doc:name="Set content to put" doc:id="5381c462-c6ec-4b9b-9143-b8e45602d4c3" />
+		<coap:request doc:name="PUT my_second_resource" config-ref="CoAP_Client" requestCode="PUT" path="/my_second_resource" />
+        <logger level="INFO" doc:name="Log response" doc:id="c1797f37-55b8-46b0-8e35-3548913dd24f" />
+		<set-payload value="#[attributes.responseCode]" doc:name="return the CoAP response code" doc:id="ffddd310-2640-4d2c-bc38-7e5b8e12a329" mimeType="text/plain"/>
+    </flow>
+    
 </mule>
