@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/*-
+ * #%L
+ * Mule CoAP Connector examples
+ * %%
+ * Copyright (C) 2024 (teslanet.nl) Rogier Cobben
+ * 
+ * Contributors:
+ *     (teslanet.nl) Rogier Cobben - initial creation
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ * 
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ * 
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */ 
+ -->
+<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
+	
+	<coap:server-config name="CoAP_Server_OtherOption" doc:name="CoAP Server" >
+		<coap:endpoint >
+			<coap:udp-endpoint logCoapMessages="true">
+				<coap:socket-params bindToHost="127.0.0.1" bindToPort="5691" />
+				<coap:option-params >
+					<coap:other-option-configs >
+						<coap:other-option-config alias="myOption4" number="65304" maxBytes="10" />
+						<coap:other-option-config alias="myCriticalOption5" number="65305" maxBytes="10" />
+						<coap:other-option-config alias="myOption6" number="65306" optionType="INTEGER" maxBytes="10" />
+					</coap:other-option-configs>
+				</coap:option-params>
+			</coap:udp-endpoint>
+		</coap:endpoint>
+		<coap:resources >
+			<coap:resource resourceName="resource1" get="true" />
+		</coap:resources>
+	</coap:server-config>
+		
+	<coap:client-config name="CoAP_Client_OtherOption" doc:name="CoAP_Client_Unicast" host="127.0.0.1" port="5691" path="/resource1">
+		<coap:endpoint >
+			<coap:udp-endpoint logCoapMessages="true">
+				<coap:socket-params bindToHost="127.0.0.1" bindToPort="0" />
+				<coap:option-params >
+					<coap:other-option-configs >
+						<coap:other-option-config alias="myOption4" number="65304" maxBytes="20" optionType="STRING"/>
+						<coap:other-option-config alias="myCriticalOption5" number="65305" maxBytes="10" />
+						<coap:other-option-config alias="myOption6" number="65306" optionType="INTEGER" maxBytes="10" />
+					</coap:other-option-configs>
+				</coap:option-params>
+			</coap:udp-endpoint>
+		</coap:endpoint>
+	</coap:client-config>
+	
+	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" >
+		<scheduler doc:name="Scheduler" doc:id="2b70e932-b59f-4a6e-ba8d-345e570403e4" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="10" startDelay="2" timeUnit="SECONDS"/>
+			</scheduling-strategy>
+		</scheduler>
+		<coap:request doc:name="Request with other options" config-ref="CoAP_Client_OtherOption" requestCode="GET">
+			<coap:request-options >
+				<coap:other-request-options >
+					<coap:other-option number="65304" value="#['optionX']" />
+					<coap:other-option number="65305" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('05')]" />
+					<coap:other-option number="65306" value="#[6]" />
+					<coap:other-option number="65308" value="#['ignored option']" />
+				</coap:other-request-options>
+			</coap:request-options>
+		</coap:request>
+		<foreach doc:name="For Each" doc:id="507a238d-c379-4081-98b7-4bf7b4e7dabc" collection="#[attributes.options.otherOptions]">
+			<logger level="INFO" doc:name="Log option value" doc:id="2f652388-82bf-4ad6-b552-024527817db8" message="#['Response Option ' ++ payload.number as String ++ ' = ' ++ payload.valueAsHexString]" />
+		</foreach>
+	</flow>
+	
+	<flow name="mule-coap-otheroption-service" doc:id="7ad4d237-f45f-4abd-b934-8bf4794f7875" >
+		<coap:listener doc:name="Respond with other options" config-ref="CoAP_Server_OtherOption" get="true" pathPattern="/resource1">
+			<coap:response-options >
+				<coap:other-response-options >
+					<coap:other-option number="65304" value="#['optionY']" />
+					<coap:other-option number="65305" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('55')]" />
+					<coap:other-option number="65306" value="#[66]" />
+					<coap:other-option number="65308" value="#['ignored option']" />
+				</coap:other-response-options>
+			</coap:response-options>
+		</coap:listener>
+		<foreach doc:name="For Each" doc:id="0947fcd3-21bd-4df8-b9f6-88e1e30f3b24" collection="#[attributes.options.otherOptions]">
+			<logger level="INFO" doc:name="Log option value" doc:id="d2f856dc-d3d6-4383-b13e-97a8febd511b" message="#['Request Option ' ++ payload.number as String ++ ' = ' ++ payload.valueAsHexString]" />
+		</foreach>
+		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="0bd6dda5-e712-4fbc-b280-34297c449063" mimeType="text/plain" encoding="UTF-8"/>
+	</flow>
+</mule>

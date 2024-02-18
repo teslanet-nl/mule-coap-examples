@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/*-
+ * #%L
+ * Mule CoAP Connector examples
+ * %%
+ * Copyright (C) 2024 (teslanet.nl) Rogier Cobben
+ * 
+ * Contributors:
+ *     (teslanet.nl) Rogier Cobben - initial creation
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ * 
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ * 
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */ 
+ -->
+<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
+	
+	<coap:server-config name="CoAP_Server_Multicast-1" doc:name="CoAP Server" >
+		<coap:endpoint >
+			<coap:multicast-udp-endpoint logCoapMessages="true" >
+				<coap:socket-params bindToPort="5689" />
+				<coap:exchange-params leisure="1m" >
+					<coap:deduplicator >
+						<coap:crop-rotation />
+					</coap:deduplicator>
+					<coap:congestion-control >
+						<coap:cocoa-strong />
+					</coap:congestion-control>
+				</coap:exchange-params>
+				<coap:log-health-status healthStatusInterval="2m" />
+				<coap:multicast-params outgoingAddress="127.0.0.1">
+					<coap:join >
+						<coap:multicast-group group="224.0.1.187" networkInterface="lo" />
+					</coap:join>
+				</coap:multicast-params>
+				<coap:udp-params outCapacity="500" />
+			</coap:multicast-udp-endpoint>
+		</coap:endpoint>
+		<coap:resources >
+			<coap:resource resourceName="resource1" get="true" />
+		</coap:resources>
+	</coap:server-config>
+	
+	<coap:server-config name="CoAP_Server_Multicast-2" doc:name="CoAP Server" >
+		<coap:endpoint >
+			<coap:multicast-udp-endpoint logCoapMessages="true" >
+				<coap:socket-params bindToPort="5689" />
+				<coap:exchange-params leisure="1m" >
+					<coap:deduplicator >
+						<coap:crop-rotation />
+					</coap:deduplicator>
+					<coap:congestion-control >
+						<coap:cocoa-strong />
+					</coap:congestion-control>
+				</coap:exchange-params>
+				<coap:log-health-status healthStatusInterval="2m" />
+				<coap:multicast-params outgoingAddress="127.0.0.1">
+					<coap:join >
+						<coap:multicast-group group="224.0.1.187" networkInterface="lo" />
+					</coap:join>
+				</coap:multicast-params>
+				<coap:udp-params outCapacity="500" />
+			</coap:multicast-udp-endpoint>
+		</coap:endpoint>
+		<coap:resources >
+			<coap:resource resourceName="resource1" get="true" />
+		</coap:resources>
+	</coap:server-config>
+		
+	<coap:client-config name="CoAP_Client_Unicast" doc:name="CoAP_Client_Unicast" confirmable="false" host="224.0.1.187" port="5689" path="/resource1">
+		<coap:endpoint >
+			<coap:udp-endpoint logCoapMessages="true">
+				<coap:socket-params bindToHost="127.0.0.1" bindToPort="0" />
+			</coap:udp-endpoint>
+		</coap:endpoint>
+	</coap:client-config>
+	
+	<coap:response-handler name="Response_handler_Multicast" doc:name="Response handler" />
+	
+	<flow name="mule-coap-multicast-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" >
+		<scheduler doc:name="Scheduler" doc:id="2b70e932-b59f-4a6e-ba8d-345e570403e4" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="5" startDelay="2" timeUnit="MINUTES"/>
+			</scheduling-strategy>
+		</scheduler>
+		<coap:request-async doc:name="Request async" responseHandler="Response_handler_Multicast" config-ref="CoAP_Client_Unicast" requestCode="GET">
+			<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
+		</coap:request-async>
+		<coap:observer-add doc:name="Observer add" responseHandler="Response_handler_Multicast" config-ref="CoAP_Client_Unicast"/>
+		<logger level="INFO" doc:name="Logger" doc:id="2f652388-82bf-4ad6-b552-024527817db8" />
+	</flow>
+	
+	<flow name="mule-coap-multicastFlow" doc:id="06561636-b114-411e-955e-5b35bf1ae1c9" >
+		<scheduler doc:name="Scheduler" doc:id="92d1202c-ace9-496e-8824-45ebd8bc4b8e" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="5" startDelay="5" timeUnit="SECONDS"/>
+			</scheduling-strategy>
+		</scheduler>
+		<coap:notify doc:name="Notify" config-ref="CoAP_Server_Multicast-1" pathPattern="/*"/>
+		<coap:notify doc:name="Notify" config-ref="CoAP_Server_Multicast-2" pathPattern="/*"/>
+	</flow>
+	<flow name="mule-coap-multicast-response" doc:id="fae7c1c6-fde4-4c05-9fd0-300adb1e8f3d" >
+		<coap:response-listener doc:name="Response listener" responseHandler="Response_handler_Multicast"/>
+		<logger level="INFO" doc:name="Logger" doc:id="2cde8c35-a929-430f-827f-312586d2dc6e" />
+	</flow>
+	
+	<flow name="mule-coap-multicast-service-1" doc:id="7ad4d237-f45f-4abd-b934-8bf4794f7875" >
+		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Multicast-1" get="true" pathPattern="/resource1">
+			<coap:response responseCode="CONTENT" />
+			<coap:response-options maxAge="5" />
+		</coap:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="0884798d-c575-4734-8f8c-9922adec1144" />
+		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="0bd6dda5-e712-4fbc-b280-34297c449063" mimeType="text/plain" encoding="UTF-8"/>
+	</flow>
+	
+	<flow name="mule-coap-multicast-service-2" doc:id="5e15e347-4976-4b63-9ebf-49ca8d45afd2" >
+		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Multicast-2" get="true" pathPattern="/resource1">
+			<coap:response responseCode="CONTENT" />
+			<coap:response-options maxAge="5" />
+		</coap:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="0a8ef49e-043b-4ae9-acc9-6d968239da29" />
+		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="77cea44a-4a65-437e-a42c-5a143f2e89a4" mimeType="text/plain" encoding="UTF-8"/>
+	</flow>
+</mule>

@@ -4,7 +4,7 @@
  * #%L
  * Mule CoAP Connector examples
  * %%
- * Copyright (C) 2019 - 2023 (teslanet.nl) Rogier Cobben
+ * Copyright (C) 2019 - 2024 (teslanet.nl) Rogier Cobben
  * 
  * Contributors:
  *     (teslanet.nl) Rogier Cobben - initial creation
@@ -28,7 +28,7 @@
 
 	<groupId>com.mycompany</groupId>
 	<artifactId>mule-coap-examples</artifactId>
-	<version>2.0.0</version>
+	<version>3.0.0-SNAPSHOT</version>
 	<packaging>mule-application</packaging>
 
 	<name>mule-coap-examples</name>
@@ -36,10 +36,9 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-
 		<app.runtime>4.4.0-20220420</app.runtime>
 		<mule.maven.plugin.version>4.0.0</mule.maven.plugin.version>
-		<mule.coap.connector.version>2.1.1</mule.coap.connector.version>
+		<mule.coap.connector.version>3.0.0-M2</mule.coap.connector.version>
 	</properties>
 
 	<build>
@@ -75,6 +74,12 @@
 			<groupId>nl.teslanet.mule.connectors.coap</groupId>
 			<artifactId>mule-coap-connector</artifactId>
 			<version>${mule.coap.connector.version}</version>
+			<classifier>mule-plugin</classifier>
+		</dependency>
+		<dependency>
+			<groupId>org.mule.connectors</groupId>
+			<artifactId>mule-objectstore-connector</artifactId>
+			<version>1.2.1</version>
 			<classifier>mule-plugin</classifier>
 		</dependency>
 	</dependencies>
