@@ -90,7 +90,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 	
 	<coap:response-handler name="Response_handler_Multicast" doc:name="Response handler" />
 	
-	<flow name="mule-coap-multicast-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" >
+	<flow name="mule-coap-multicast-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="stopped">
 		<scheduler doc:name="Scheduler" doc:id="2b70e932-b59f-4a6e-ba8d-345e570403e4" >
 			<scheduling-strategy >
 				<fixed-frequency frequency="5" startDelay="2" timeUnit="MINUTES"/>
@@ -99,18 +99,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		<coap:request-async doc:name="Request async" responseHandler="Response_handler_Multicast" config-ref="CoAP_Client_Unicast" requestCode="GET">
 			<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
 		</coap:request-async>
-		<coap:observer-add doc:name="Observer add" responseHandler="Response_handler_Multicast" config-ref="CoAP_Client_Unicast"/>
 		<logger level="INFO" doc:name="Logger" doc:id="2f652388-82bf-4ad6-b552-024527817db8" />
-	</flow>
-	
-	<flow name="mule-coap-multicastFlow" doc:id="06561636-b114-411e-955e-5b35bf1ae1c9" >
-		<scheduler doc:name="Scheduler" doc:id="92d1202c-ace9-496e-8824-45ebd8bc4b8e" >
-			<scheduling-strategy >
-				<fixed-frequency frequency="5" startDelay="5" timeUnit="SECONDS"/>
-			</scheduling-strategy>
-		</scheduler>
-		<coap:notify doc:name="Notify" config-ref="CoAP_Server_Multicast-1" pathPattern="/*"/>
-		<coap:notify doc:name="Notify" config-ref="CoAP_Server_Multicast-2" pathPattern="/*"/>
 	</flow>
 	<flow name="mule-coap-multicast-response" doc:id="fae7c1c6-fde4-4c05-9fd0-300adb1e8f3d" >
 		<coap:response-listener doc:name="Response listener" responseHandler="Response_handler_Multicast"/>

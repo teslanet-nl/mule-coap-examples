@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/*-
+ * #%L
+ * Mule CoAP Connector examples
+ * %%
+ * Copyright (C) 2024 (teslanet.nl) Rogier Cobben
+ * 
+ * Contributors:
+ *     (teslanet.nl) Rogier Cobben - initial creation
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ * 
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ * 
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */ 
+ -->
+<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
+	
+	<coap:server-config name="CoAP_Server_Observable" doc:name="CoAP_Server_Observable" >
+		<coap:endpoint >
+			<coap:udp-endpoint logCoapMessages="true">
+				<coap:socket-params bindToHost="127.0.0.1" bindToPort="5692" />
+			</coap:udp-endpoint>
+		</coap:endpoint>
+		<coap:resources >
+			<coap:resource resourceName="resource1" get="true" observable="true">
+				<coap:core-info-config title="Observable resource 1" />
+			</coap:resource>
+			<coap:resource resourceName="resource2" get="true" observable="true">
+				<coap:core-info-config title="Observable resource 2" />
+			</coap:resource>
+			<coap:resource resourceName="mutate" put="true" delete="true"/>
+		</coap:resources>
+	</coap:server-config>
+		
+	<coap:client-config name="CoAP_Client_Observing" doc:name="CoAP_Client_Observing" host="127.0.0.1" port="5692">
+		<coap:endpoint >
+			<coap:udp-endpoint>
+				<coap:socket-params bindToHost="127.0.0.1" bindToPort="0" />
+			</coap:udp-endpoint>
+		</coap:endpoint>
+	</coap:client-config>
+	
+	<coap:response-handler name="Notification_handler" doc:name="Response handler" />
+	
+	<flow name="mule-coap-observe-statically" doc:id="844cab5d-1da1-416f-a486-4168d2f84be1" initialState="stopped">
+		<coap:observer doc:name="Observer  on resource1" config-ref="CoAP_Client_Observing" type="NON_CONFIRMABLE" path="/resource1"/>
+		<logger level="INFO" doc:name="Log notification" doc:id="f2a7a041-37ce-42ac-9f41-fe3220a7ea46" message="#['Permanent observer received notification: ' ++ payload]" />
+	</flow>
+	
+	<flow name="mule-coap-observer-add-dynamically" doc:id="2cc28180-bd53-46b9-967d-cb45c6ffb379" initialState="stopped">
+		<scheduler doc:name="Scheduler" doc:id="5442b6cc-e063-4bee-959d-25e38df451e8" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="199" timeUnit="SECONDS" startDelay="1"/>
+			</scheduling-strategy>
+		</scheduler>
+		<coap:observer-add doc:name="Observer on resource2" responseHandler="Notification_handler" config-ref="CoAP_Client_Observing" type="NON_CONFIRMABLE" path="/resource2"/>
+		<logger level="INFO" doc:name="Logger" doc:id="4f2350cd-1330-4779-8a0f-49982c406843" message="added observer"/>
+	</flow>
+	
+	<flow name="mule-coap-observer-remove-dynamically" doc:id="d7b05730-6215-4a6f-8c6b-22a2e4426d6b" initialState="stopped">
+		<scheduler doc:name="Scheduler" doc:id="a0becbec-bd82-4925-8e98-ba18774a8a4e" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="199" startDelay="99" timeUnit="SECONDS"/>
+			</scheduling-strategy>
+		</scheduler>
+		<coap:observer-remove doc:name="Observer remove  on resource2" type="NON_CONFIRMABLE" path="/resource2" config-ref="CoAP_Client_Observing"/>
+		<logger level="INFO" doc:name="Logger" doc:id="31f0600c-9b4c-45f0-82d4-2e5e41b810fb" message="removed observer"/>
+	</flow>
+	
+	<flow name="mule-coap-observer-notification-listener" doc:id="0dcb7405-6945-4a2b-8d76-4446d8f35daf" >
+		<coap:response-listener doc:name="listen to notifications" responseHandler="Notification_handler"/>
+		<logger level="INFO" doc:name="Log notification" doc:id="6a9995ab-f3d2-47bf-9109-0199aeeef1f1" message="#['Dynamically added observer received notification: ' ++ payload]"/>
+	</flow>
+	
+	<flow name="mule-coap-observable-service-resource1" doc:id="c34dfa33-09cc-40bb-96d1-46bbfa4acc3e" >
+		<coap:listener doc:name="Respond with maxage" config-ref="CoAP_Server_Observable" get="true" pathPattern="/resource1">
+			<coap:response-options maxAge="10"/>
+		</coap:listener>
+		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="517312b9-2f6c-4834-970f-5a9de73254f9" mimeType="text/plain" encoding="UTF-8"/>
+	</flow>
+	
+	<flow name="mule-coap-observable-service-resource2" doc:id="e6ef4ce1-b51f-4eb7-b878-fc25be412f61" >
+		<coap:listener doc:name="Respond with maxage" config-ref="CoAP_Server_Observable" get="true" pathPattern="/resource2">
+			<coap:response-options maxAge="10"/>
+		</coap:listener>
+		<set-payload value="resource2 content" doc:name="resource2 content" doc:id="2444d651-9111-4698-a026-cbbed120f5a5" mimeType="text/plain" encoding="UTF-8"/>
+		<logger level="INFO" doc:name="Logger" doc:id="61a91a14-dbd2-4a8f-a9fe-0235e406f88e" />
+	</flow>
+	
+	<flow name="mule-coap-observeFlow" doc:id="119e6e7f-2d01-4b0f-a33b-3ef4673f3b97" >
+		<scheduler doc:name="Schedule notifications" doc:id="155c3b2e-1c50-4c2f-8e71-ad5801e7a021" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="10" startDelay="10" timeUnit="SECONDS"/>
+			</scheduling-strategy>
+		</scheduler>
+		<coap:notify doc:name="Notify observing clients" config-ref="CoAP_Server_Observable" pathPattern="/*"/>
+	</flow>
+	<flow name="mule-coap-observe-mutate-put" doc:id="d13d15f5-bec1-4e8a-a875-8fdc2e5e2673" >
+		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Observable" pathPattern="/mutate" put="true"/>
+		<coap:resource-add doc:name="Resource add" config-ref="CoAP_Server_Observable" resourcePath="/resource2" get="true" observable="true"/>
+	</flow>
+	<flow name="mule-coap-observe-mutate-delete" doc:id="c5eaffde-bb41-4711-aabd-16a95fe5444b" >
+		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Observable" pathPattern="/mutate" delete="true"/>
+		<coap:resource-remove doc:name="Resource remove" config-ref="CoAP_Server_Observable" pathPattern="/resource2"/>
+	</flow>
+</mule>

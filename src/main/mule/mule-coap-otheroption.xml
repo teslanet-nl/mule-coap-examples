@@ -61,7 +61,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		</coap:endpoint>
 	</coap:client-config>
 	
-	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" >
+	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="stopped">
 		<scheduler doc:name="Scheduler" doc:id="2b70e932-b59f-4a6e-ba8d-345e570403e4" >
 			<scheduling-strategy >
 				<fixed-frequency frequency="10" startDelay="2" timeUnit="SECONDS"/>
@@ -82,7 +82,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		</foreach>
 	</flow>
 	
-	<flow name="mule-coap-otheroption-service" doc:id="7ad4d237-f45f-4abd-b934-8bf4794f7875" >
+	<flow name="mule-coap-otheroption-service" doc:id="7ad4d237-f45f-4abd-b934-8bf4794f7875">
 		<coap:listener doc:name="Respond with other options" config-ref="CoAP_Server_OtherOption" get="true" pathPattern="/resource1">
 			<coap:response-options >
 				<coap:other-response-options >
