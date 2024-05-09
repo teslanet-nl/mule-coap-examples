@@ -34,9 +34,10 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 				<coap:socket-params bindToHost="127.0.0.1" bindToPort="5691" />
 				<coap:option-params >
 					<coap:other-option-configs >
-						<coap:other-option-config alias="myOption4" number="65304" maxBytes="10" />
+						<coap:other-option-config alias="myOption4" number="65304"  format="STRING" maxBytes="10" />
 						<coap:other-option-config alias="myCriticalOption5" number="65305" maxBytes="10" />
-						<coap:other-option-config alias="myOption6" number="65306" optionType="INTEGER" maxBytes="10" />
+						<coap:other-option-config alias="myOption6" number="65306" format="INTEGER" maxBytes="30" />
+            <coap:other-option-config alias="myMultiOption10" number="65310" format="INTEGER" singleValue="false" maxBytes="4" />
 					</coap:other-option-configs>
 				</coap:option-params>
 			</coap:udp-endpoint>
@@ -46,55 +47,70 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		</coap:resources>
 	</coap:server-config>
 		
-	<coap:client-config name="CoAP_Client_OtherOption" doc:name="CoAP_Client_Unicast" host="127.0.0.1" port="5691" path="/resource1">
+	<coap:client-config name="CoAP_Client_OtherOption" doc:name="CoAP_Client_Unicast" host="127.0.0.1" port="5691">
 		<coap:endpoint >
 			<coap:udp-endpoint logCoapMessages="true">
 				<coap:socket-params bindToHost="127.0.0.1" bindToPort="0" />
 				<coap:option-params >
 					<coap:other-option-configs >
-						<coap:other-option-config alias="myOption4" number="65304" maxBytes="20" optionType="STRING"/>
+						<coap:other-option-config alias="myOption4" number="65304" format="STRING" maxBytes="20" />
 						<coap:other-option-config alias="myCriticalOption5" number="65305" maxBytes="10" />
-						<coap:other-option-config alias="myOption6" number="65306" optionType="INTEGER" maxBytes="10" />
+            <coap:other-option-config alias="myOption6" number="65306" format="INTEGER" maxBytes="10" />
+            <coap:other-option-config alias="myIgnoredOption8" number="65308" maxBytes="20" />
+						<coap:other-option-config alias="myMultiOption10" number="65310" format="INTEGER" singleValue="false" maxBytes="4" />
 					</coap:other-option-configs>
 				</coap:option-params>
 			</coap:udp-endpoint>
 		</coap:endpoint>
 	</coap:client-config>
 	
-	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="stopped">
+	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="started">
 		<scheduler doc:name="Scheduler" doc:id="2b70e932-b59f-4a6e-ba8d-345e570403e4" >
 			<scheduling-strategy >
 				<fixed-frequency frequency="10" startDelay="2" timeUnit="SECONDS"/>
 			</scheduling-strategy>
 		</scheduler>
-		<coap:request doc:name="Request with other options" config-ref="CoAP_Client_OtherOption" requestCode="GET">
+		<coap:request doc:name="Request with other options" config-ref="CoAP_Client_OtherOption" requestCode="GET" path="/resource1">
 			<coap:request-options >
-				<coap:other-request-options >
-					<coap:other-option number="65304" value="#['optionX']" />
-					<coap:other-option number="65305" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('05')]" />
-					<coap:other-option number="65306" value="#[6]" />
-					<coap:other-option number="65308" value="#['ignored option']" />
-				</coap:other-request-options>
+				<coap:other-options >
+					<coap:other-option alias="myOption4" value="#['optionX']" />
+					<coap:other-option alias="myCriticalOption5" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('05')]" />
+					<coap:other-option alias="myOption6" value="#[6]" />
+					<coap:other-option alias="myIgnoredOption8"  value="#['ignored option']" />
+					<coap:other-option alias="myMultiOption10" value="#[1]" />
+					<coap:other-option alias="myMultiOption10" value="#[2]" />
+					<coap:other-option alias="myMultiOption10" value="#[3]" />
+				</coap:other-options>
 			</coap:request-options>
 		</coap:request>
-		<foreach doc:name="For Each" doc:id="507a238d-c379-4081-98b7-4bf7b4e7dabc" collection="#[attributes.options.otherOptions]">
-			<logger level="INFO" doc:name="Log option value" doc:id="2f652388-82bf-4ad6-b552-024527817db8" message="#['Response Option ' ++ payload.number as String ++ ' = ' ++ payload.valueAsHexString]" />
-		</foreach>
+		<logger level="INFO" doc:name="Logger" doc:id="1004a0f5-1f66-43a3-8ff8-1f4c0d70b8d9" />
+		<set-variable value="#[[ &#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 11&#10;   },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 22&#10;   },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 33&#10;  }&#10;]]" doc:name="set other options" doc:id="dff4d7de-d6bc-41ea-a434-8f953878e459" variableName="others"/>
+		<coap:request requestCode="GET" doc:name="Request with other options1" config-ref="CoAP_Client_OtherOption" path="/resource1" >
+			<coap:request-options otherOptions="#[vars.others]">
+			</coap:request-options>
+		</coap:request>
+		<logger level="INFO" doc:name="Logger" doc:id="f6853643-5c76-4c1d-b472-3fd691cb1c53" />
 	</flow>
 	
 	<flow name="mule-coap-otheroption-service" doc:id="7ad4d237-f45f-4abd-b934-8bf4794f7875">
 		<coap:listener doc:name="Respond with other options" config-ref="CoAP_Server_OtherOption" get="true" pathPattern="/resource1">
 			<coap:response-options >
-				<coap:other-response-options >
-					<coap:other-option number="65304" value="#['optionY']" />
-					<coap:other-option number="65305" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('55')]" />
-					<coap:other-option number="65306" value="#[66]" />
-					<coap:other-option number="65308" value="#['ignored option']" />
-				</coap:other-response-options>
+				<coap:other-options >
+					<coap:other-option alias="myOption4" value="#['optionY']" />
+					<coap:other-option alias="myCriticalOption5" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('55')]" />
+					<coap:other-option alias="myOption6" value="#[66]" />
+          <coap:other-option alias="myMultiOption10" value="#[4]" />
+          <coap:other-option alias="myMultiOption10" value="#[5]" />
+          <coap:other-option alias="myMultiOption10" value="#[6]" />
+				</coap:other-options>
 			</coap:response-options>
 		</coap:listener>
-		<foreach doc:name="For Each" doc:id="0947fcd3-21bd-4df8-b9f6-88e1e30f3b24" collection="#[attributes.options.otherOptions]">
-			<logger level="INFO" doc:name="Log option value" doc:id="d2f856dc-d3d6-4383-b13e-97a8febd511b" message="#['Request Option ' ++ payload.number as String ++ ' = ' ++ payload.valueAsHexString]" />
+		<logger level="INFO" doc:name="Log myOption4 value" doc:id="872d5c0e-d626-474e-b15f-4a589f9ccfb4" message="#[attributes.options.other.myOption4.valueAsString]" />
+		<logger level="INFO" doc:name="Log myCriticalOption5 value" doc:id="7a664a74-809b-444f-8ab0-d5c85d3dcbd4" message="#[attributes.options.other.myCriticalOption5.valueAsHex]" />
+		<logger level="INFO" doc:name="Log myOption6 value" doc:id="74757f18-39e7-4503-b255-a4f086e5c9ed" message="#[attributes.options.other.myOption6.valueAsNumber]" />
+		<logger level="INFO" doc:name="Log myMultiOption10" doc:id="5015b66d-b1ac-42c6-968c-2a30113c68e5" message="#[attributes.options.other.*myMultiOption10]"/>
+		<foreach doc:name="For Each myMultiOption10" doc:id="4bb5b70b-4dbc-44c7-aad4-fc83cbed6fb6" collection="#[attributes.options.other.*myMultiOption10]">
+			<logger level="INFO" doc:name="Log myMultiOption10 value" doc:id="f5c7eda6-8e4b-4e34-9f68-6843cd450e8b" message="#[payload.valueAsNumber]" />
 		</foreach>
 		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="0bd6dda5-e712-4fbc-b280-34297c449063" mimeType="text/plain" encoding="UTF-8"/>
 	</flow>
