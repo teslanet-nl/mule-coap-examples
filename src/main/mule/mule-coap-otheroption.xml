@@ -64,7 +64,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		</coap:endpoint>
 	</coap:client-config>
 	
-	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="started">
+	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="stopped">
 		<scheduler doc:name="Scheduler" doc:id="2b70e932-b59f-4a6e-ba8d-345e570403e4" >
 			<scheduling-strategy >
 				<fixed-frequency frequency="10" startDelay="2" timeUnit="SECONDS"/>

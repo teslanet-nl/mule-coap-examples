@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/*-
+ * #%L
+ * Mule CoAP Connector examples
+ * %%
+ * Copyright (C) 2019 - 2024 (teslanet.nl) Rogier Cobben
+ * 
+ * Contributors:
+ *     (teslanet.nl) Rogier Cobben - initial creation
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ * 
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ * 
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */ 
+ -->
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:coap="http://www.teslanet.nl/schema/mule/coap"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="d8c48a9a-0cab-41d0-9ea2-35619351b3cc" rejectInvalidTransferEncoding="true">
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="mule-coap-examples-guiFlow" doc:id="5fa68858-1d30-4fa5-9ec7-659da31bd0c6" >
+		<http:listener doc:name="Listener" doc:id="5eb4d3b1-9876-4411-9588-06ecb2300acb" config-ref="HTTP_Listener_config" path="/*"/>
+		<logger level="INFO" doc:name="Logger" doc:id="03d20f71-91f6-4922-98cd-a653b83a321c" />
+		<choice doc:name="Choice" doc:id="5c228394-e2b1-4397-ba68-7e4b0c83667a" >
+			<when expression="#[attributes.relativePath == '/gui/icon/icon.svg']">
+				<parse-template doc:name="gui/icon/icon.svg" doc:id="974ea8c2-0db6-4e85-9da9-758d86d1cda6" location="gui/icon/icon.svg" outputMimeType="image/svg+xml"/>
+			</when>
+			<otherwise >
+				<parse-template doc:name="gui/index.html" doc:id="102dd4a2-627b-43b1-b235-7b38d4569290" location="gui/index.html" outputMimeType="text/html"/>
+			</otherwise>
+		</choice>
+	</flow>
+	
+    
+</mule>
