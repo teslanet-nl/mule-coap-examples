@@ -1,0 +1,47 @@
+<html>
+  <header>
+    <title>Observe examples</title>
+    <link rel="icon" type="image/svg" href="/gui/icon/icon.svg">
+    <meta http-equiv="refresh" content="#[vars.refresh_rate default 10];url=http://localhost:8081/observe" />
+    <style>
+      body {background-color: white;}
+      h1   {color: black;}
+      p    {color: black;}
+      input { display:inline; }
+    </style>
+    </header>
+<body>
+  <h3>Observe examples</h3>
+  <p>
+    A CoAP client has observers that observe specific resources on the server. 
+    The server sends a notifications to the observer when the content of the resource had been changed or when the max age period has elapsed.
+  </p>
+  <h4>Request:</h4>
+  <p>
+    <code>GET(Observe) coap://127.0.0.1:5692/resource1</code>
+    <form action="/observe/add_observer1">
+      <input type="submit" value="Add">
+    </form> 
+  </p>
+  <p><code>PUT coap://127.0.0.1:5692/resource1</code>
+    <form action="/observe/put_resource1">
+      <label for="fname">payload</label>
+      <input type="text" id="requestPayload" name="requestPayload" value="" >
+      <input type="submit" value="Send">
+    </form>   
+  </p>
+  <p>
+    <code>GET(Observe cancel) coap://127.0.0.1:5692/resource1</code>
+    <form action="/observe/remove_observer1">
+      <input type="submit" value="Remove">
+    </form> 
+  </p>
+  <p>
+    <form action="/observe/clear">
+      <input type="submit" value="Clear notifications">
+    </form> 
+  </p>
+  <h4>Notifications:</h4>
+  #[vars.received_notifications]
+</body>
+</html>

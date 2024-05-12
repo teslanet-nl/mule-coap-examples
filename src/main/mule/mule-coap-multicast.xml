@@ -23,10 +23,13 @@
  * #L%
  */ 
  -->
-<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core"
-	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
-http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
 	
 	<coap:server-config name="CoAP_Server_Multicast-1" doc:name="CoAP Server" >
 		<coap:endpoint >
@@ -80,7 +83,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		</coap:resources>
 	</coap:server-config>
 		
-	<coap:client-config name="CoAP_Client_Unicast" doc:name="CoAP_Client_Unicast" confirmable="false" host="224.0.1.187" port="5689" path="/resource1">
+	<coap:client-config name="CoAP_Client_Multicast" doc:name="CoAP_Client_Multicast" confirmable="false" host="224.0.1.187" port="5689" path="/resource1">
 		<coap:endpoint >
 			<coap:udp-endpoint logCoapMessages="true">
 				<coap:socket-params bindToHost="127.0.0.1" bindToPort="0" />
@@ -90,37 +93,56 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 	
 	<coap:response-handler name="Response_handler_Multicast" doc:name="Response handler" />
 	
-	<flow name="mule-coap-multicast-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="stopped">
-		<scheduler doc:name="Scheduler" doc:id="2b70e932-b59f-4a6e-ba8d-345e570403e4" >
-			<scheduling-strategy >
-				<fixed-frequency frequency="5" startDelay="2" timeUnit="MINUTES"/>
-			</scheduling-strategy>
-		</scheduler>
-		<coap:request-async doc:name="Request async" responseHandler="Response_handler_Multicast" config-ref="CoAP_Client_Unicast" requestCode="GET">
-			<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
-		</coap:request-async>
-		<logger level="INFO" doc:name="Logger" doc:id="2f652388-82bf-4ad6-b552-024527817db8" />
-	</flow>
+  <os:object-store name="multicast_response_store" doc:name="Object store" doc:id="4f646873-0b6d-4208-ae14-88b838512e97" persistent="false" />
+	<flow name="mule-coap-multicast-gui-flow" doc:id="414b48d3-a5c2-4bd4-9e6f-d906f9801418">
+    <http:listener doc:name="Listener" doc:id="af9e7586-6e25-4d8b-b913-49a1dfda9cf9" config-ref="HTTP_Listener_config" path="/multicast/*" />
+    <choice doc:name="Choice" doc:id="c1e13acb-b296-4d36-80d2-9a08222f3bd0">
+      <when expression="#[attributes.relativePath == '/multicast/send']">
+				<os:clear doc:name="Clear responses" doc:id="515fc193-91e2-4ba2-9c0e-44b7dadb0d52" objectStore="multicast_response_store"/>
+				<coap:request-async requestCode="GET" doc:name="Muticast GET" config-ref="CoAP_Client_Multicast" responseHandler="Response_handler_Multicast" >
+					<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
+				</coap:request-async>
+				<set-variable value="#[1]" doc:name="Set refresh_rate to 1" doc:id="7f5200d3-3b04-4668-af02-bc64125a1c88" variableName="refresh_rate"/>
+      </when>
+			<otherwise >
+				<set-variable value="#[10]" doc:name="Set refresh_rate to 10" doc:id="69a8705d-1b4d-4b5a-96d6-bafd5226d383" variableName="refresh_rate" />
+			</otherwise>
+    </choice>
+		<os:retrieve-all-keys doc:name="Retrieve all keys" doc:id="4b558200-55cc-4ecc-9c7b-4c2186d57768" objectStore="multicast_response_store"/>
+		<set-variable value="#['']" doc:name="Set received_responses" doc:id="cf46d147-dfac-466c-bbcd-285770bb394e" variableName="received_responses" />
+		<foreach doc:name="For Each" doc:id="c6ed488e-3e98-4b97-a3c0-5a618a1778c7" collection="#[payload]">
+			<os:retrieve doc:name="Retrieve" doc:id="36b3c626-6fb2-4e08-b0f9-3048d9db70f7" key="#[payload]" objectStore="multicast_response_store">
+				<os:default-value ><![CDATA[#['']]]></os:default-value>
+			</os:retrieve>
+			<set-variable value="#[( vars.received_responses default '' ) ++ '&lt;p&gt;&lt;code&gt;' ++ payload as String ++ '&lt;/code&gt;&lt;/p&gt;']" doc:name="Set received_responses" doc:id="2b7fee9c-85f6-44a3-8577-302d0e02a7c7" variableName="received_responses" />
+		</foreach>
+		<parse-template doc:name="display results" doc:id="7e67cfee-b976-4fed-8fb3-3811efc623b4" outputMimeType="text/html" location="templates/multicast.html">
+    </parse-template>
+  </flow>
 	<flow name="mule-coap-multicast-response" doc:id="fae7c1c6-fde4-4c05-9fd0-300adb1e8f3d" >
 		<coap:response-listener doc:name="Response listener" responseHandler="Response_handler_Multicast"/>
 		<logger level="INFO" doc:name="Logger" doc:id="2cde8c35-a929-430f-827f-312586d2dc6e" />
+		<os:store doc:name="Store response" doc:id="28e09ba5-56ed-483a-87b9-5a082e4bbdc8" key="#[correlationId]" objectStore="multicast_response_store">
+			<os:value ><![CDATA[#[( attributes.remoteAddress  default 'empty' ) ++ ' ' ++ ( attributes.responseCode  default 'empty' ) ++ ' ' ++ ( payload as String )]]]></os:value>
+		</os:store>
 	</flow>
 	
 	<flow name="mule-coap-multicast-service-1" doc:id="7ad4d237-f45f-4abd-b934-8bf4794f7875" >
 		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Multicast-1" get="true" pathPattern="/resource1">
 			<coap:response responseCode="CONTENT" />
-			<coap:response-options maxAge="5" />
+			<coap:response-options/>
 		</coap:listener>
 		<logger level="INFO" doc:name="Logger" doc:id="0884798d-c575-4734-8f8c-9922adec1144" />
-		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="0bd6dda5-e712-4fbc-b280-34297c449063" mimeType="text/plain" encoding="UTF-8"/>
+		<set-payload value="#['service 1 at ' ++ now() as String]" doc:name="service 1 content" doc:id="0bd6dda5-e712-4fbc-b280-34297c449063" mimeType="text/plain" encoding="UTF-8"/>
 	</flow>
 	
 	<flow name="mule-coap-multicast-service-2" doc:id="5e15e347-4976-4b63-9ebf-49ca8d45afd2" >
 		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Multicast-2" get="true" pathPattern="/resource1">
 			<coap:response responseCode="CONTENT" />
-			<coap:response-options maxAge="5" />
+			<coap:response-options/>
 		</coap:listener>
 		<logger level="INFO" doc:name="Logger" doc:id="0a8ef49e-043b-4ae9-acc9-6d968239da29" />
-		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="77cea44a-4a65-437e-a42c-5a143f2e89a4" mimeType="text/plain" encoding="UTF-8"/>
+		<set-payload value="#['service 2 at ' ++ now() as String]" doc:name="service 2 content" doc:id="77cea44a-4a65-437e-a42c-5a143f2e89a4" mimeType="text/plain" encoding="UTF-8"/>
 	</flow>
+
 </mule>

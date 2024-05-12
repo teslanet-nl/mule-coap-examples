@@ -23,10 +23,13 @@
  * #L%
  */ 
  -->
-<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core"
-	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
-http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:coap="http://www.teslanet.nl/schema/mule/coap"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
 	
 	<coap:server-config name="CoAP_Server_Observable" doc:name="CoAP_Server_Observable" >
 		<coap:endpoint >
@@ -35,13 +38,12 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 			</coap:udp-endpoint>
 		</coap:endpoint>
 		<coap:resources >
-			<coap:resource resourceName="resource1" get="true" observable="true">
+			<coap:resource resourceName="resource1" get="true" observable="true" put="true">
 				<coap:core-info-config title="Observable resource 1" />
 			</coap:resource>
-			<coap:resource resourceName="resource2" get="true" observable="true">
+			<coap:resource resourceName="resource2" get="true" observable="true" put="true">
 				<coap:core-info-config title="Observable resource 2" />
 			</coap:resource>
-			<coap:resource resourceName="mutate" put="true" delete="true"/>
 		</coap:resources>
 	</coap:server-config>
 		
@@ -55,50 +57,73 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 	
 	<coap:response-handler name="Notification_handler" doc:name="Response handler" />
 	
-	<flow name="mule-coap-observe-statically" doc:id="844cab5d-1da1-416f-a486-4168d2f84be1" initialState="stopped">
-		<coap:observer doc:name="Observer  on resource1" config-ref="CoAP_Client_Observing" type="NON_CONFIRMABLE" path="/resource1"/>
-		<logger level="INFO" doc:name="Log notification" doc:id="f2a7a041-37ce-42ac-9f41-fe3220a7ea46" message="#['Permanent observer received notification: ' ++ payload]" />
-	</flow>
-	
-	<flow name="mule-coap-observer-add-dynamically" doc:id="2cc28180-bd53-46b9-967d-cb45c6ffb379" initialState="stopped">
-		<scheduler doc:name="Scheduler" doc:id="5442b6cc-e063-4bee-959d-25e38df451e8" >
-			<scheduling-strategy >
-				<fixed-frequency frequency="199" timeUnit="SECONDS" startDelay="1"/>
-			</scheduling-strategy>
-		</scheduler>
-		<coap:observer-add doc:name="Observer on resource2" responseHandler="Notification_handler" config-ref="CoAP_Client_Observing" type="NON_CONFIRMABLE" path="/resource2"/>
-		<logger level="INFO" doc:name="Logger" doc:id="4f2350cd-1330-4779-8a0f-49982c406843" message="added observer"/>
-	</flow>
-	
-	<flow name="mule-coap-observer-remove-dynamically" doc:id="d7b05730-6215-4a6f-8c6b-22a2e4426d6b" initialState="stopped">
-		<scheduler doc:name="Scheduler" doc:id="a0becbec-bd82-4925-8e98-ba18774a8a4e" >
-			<scheduling-strategy >
-				<fixed-frequency frequency="199" startDelay="99" timeUnit="SECONDS"/>
-			</scheduling-strategy>
-		</scheduler>
-		<coap:observer-remove doc:name="Observer remove  on resource2" type="NON_CONFIRMABLE" path="/resource2" config-ref="CoAP_Client_Observing"/>
-		<logger level="INFO" doc:name="Logger" doc:id="31f0600c-9b4c-45f0-82d4-2e5e41b810fb" message="removed observer"/>
-	</flow>
+  <os:object-store name="observe_store" doc:name="Object store" doc:id="0ab0bef2-122d-4759-b435-26d8619362bb" persistent="false" />
+	<os:object-store name="observed_server_store" doc:name="Object store" doc:id="e5429b5e-0192-44e5-9012-0259040e8b9b" persistent="false"/>
+	<flow name="mule-coap-observe-gui-flow" doc:id="2111ed46-40b0-488a-ac3a-138b7caf9478">
+    <http:listener doc:name="Listener" doc:id="c545c422-80fc-4e21-95bf-10c9aa8059e1" config-ref="HTTP_Listener_config" path="/observe/*" />
+    <choice doc:name="Choice" doc:id="8ef20870-0a5d-4b79-87b1-adcc5be27598">
+      <when expression="#[attributes.relativePath == '/observe/add_observer1']">
+        <set-variable value="#[1]" doc:name="Set refresh_rate to 1" doc:id="966927c0-0a98-4f49-b9f1-562bf94612e0" variableName="refresh_rate"/>
+        <coap:observer-add doc:name="add resource1 observer" config-ref="CoAP_Client_Observing" responseHandler="Notification_handler" path="/resource1" type="NON_CONFIRMABLE"/>
+      </when>
+      <when expression="#[attributes.relativePath == '/observe/put_resource1']">
+        <set-variable value="#[1]" doc:name="Set refresh_rate to 1" doc:id="b79e21ba-51e7-4cff-88d8-5a5383f3bd94" variableName="refresh_rate"/>
+        <set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="13756480-a64b-4888-aaa0-ee4eabfac0c1" variableName="putContent" mimeType="text/plain"/>
+				<coap:request doc:name="PUT resource 1" config-ref="CoAP_Client_Observing" requestCode="PUT" path="/resource1">
+					<coap:request-payload ><![CDATA[#[vars.putContent]]]></coap:request-payload>
+				</coap:request>
+      </when>
+      <when expression="#[attributes.relativePath == '/observe/remove_observer1']">
+        <set-variable value="#[1]" doc:name="Set refresh_rate to 1" doc:id="8d41f11c-8e6b-4a59-84c1-711ba3cf2efe" variableName="refresh_rate"/>
+				<coap:observer-remove doc:name="remove resource1 observer" path="/resource1" type="NON_CONFIRMABLE" config-ref="CoAP_Client_Observing"/>
+      </when>
+      <when expression="#[attributes.relativePath == '/observe/clear']">
+				<set-variable value="#[1]" doc:name="Set refresh_rate to " doc:id="d5add6e1-e78e-4fc5-a99a-9e4787c301f4" variableName="refresh_rate" />
+				<os:clear doc:name="Clear notifications" doc:id="0950bd07-fcd0-4e8c-b944-d8a2777c2999" objectStore="observe_store"/>
+			</when>
+			<otherwise >
+        <set-variable value="#[10]" doc:name="Set refresh_rate to 10" doc:id="10abd438-0813-4a0c-b076-c217cd93f3c7" variableName="refresh_rate" />
+      </otherwise>
+    </choice>
+    <os:retrieve-all-keys doc:name="Retrieve all keys" doc:id="9dee1b30-8a99-433e-a3a9-e3b6c4efa531" objectStore="observe_store"/>
+    <set-variable value="#['']" doc:name="Set received_notifications" doc:id="158c9e45-47ca-42e9-a1e4-18f0ce43388e" variableName="received_notifications" mimeType="text/plain"/>
+    <foreach doc:name="For Each" doc:id="ac26ceea-0b52-4fa9-831e-eb38b5198b56" collection="#[payload orderBy $]">
+      <os:retrieve doc:name="Retrieve" doc:id="a77770d3-de68-4947-aac8-57ca6cab9b04" key="#[payload]" objectStore="observe_store" target="notification">
+        <os:default-value ><![CDATA[#['']]]></os:default-value>
+      </os:retrieve>
+      <set-variable value="#[output text/plain &#10;--- &#10;( vars.received_notifications default '' ) ++ '&lt;p&gt;&lt;code&gt;' ++ ( payload as String default '' ) ++ ' ' ++ vars.notification as String ++ '&lt;/code&gt;&lt;/p&gt;']" doc:name="Set received_notifications" doc:id="4b7839b4-322f-4eb1-b814-c0fb20f3aa73" variableName="received_notifications" mimeType="text/plain"/>
+    </foreach>
+    <parse-template doc:name="display results" doc:id="e2197a75-1f3f-49bd-8c9a-8ecf7038c1fe" outputMimeType="text/html" location="templates/observe.html">
+    </parse-template>
+  </flow>
 	
 	<flow name="mule-coap-observer-notification-listener" doc:id="0dcb7405-6945-4a2b-8d76-4446d8f35daf" >
 		<coap:response-listener doc:name="listen to notifications" responseHandler="Notification_handler"/>
-		<logger level="INFO" doc:name="Log notification" doc:id="6a9995ab-f3d2-47bf-9109-0199aeeef1f1" message="#['Dynamically added observer received notification: ' ++ payload]"/>
+		<logger level="INFO" doc:name="Logger" doc:id="fd072eca-b2bb-438e-b176-9e383647160a" />
+		<os:store doc:name="Store notification" doc:id="abe1ede6-2e5c-44a7-9a5d-92c3e5d488c1" key="#[now() as String]" objectStore="observe_store">
+			<os:value ><![CDATA[#[payload as String]]]></os:value>
+		</os:store>
 	</flow>
 	
-	<flow name="mule-coap-observable-service-resource1" doc:id="c34dfa33-09cc-40bb-96d1-46bbfa4acc3e" >
-		<coap:listener doc:name="Respond with maxage" config-ref="CoAP_Server_Observable" get="true" pathPattern="/resource1">
+  <flow name="mule-coap-observable-service-get" doc:id="216e34ff-fa3b-430d-9b9b-1b6a2a04003d" >
+    <coap:listener doc:name="Respond with maxage" config-ref="CoAP_Server_Observable" get="true">
+			<coap:response-options maxAge="10" contentFormat="0"/>
+    </coap:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="4931f957-f75d-409b-9dc9-1f95a6a8b240" />
+		<os:retrieve doc:name="Retrieve" doc:id="0c7f1b2d-8d1d-43b0-b6ef-8e5fcca391f1" key="#[attributes.options.uriPath[0] as String]" objectStore="observed_server_store">
+			<os:default-value ><![CDATA[empty]]></os:default-value>
+		</os:retrieve>
+  </flow>
+  
+  <flow name="mule-coap-observable-service-put" doc:id="f4c56c05-aa05-47d4-93ad-15fff4a04ffa" >
+    <coap:listener doc:name="Respond with maxage" config-ref="CoAP_Server_Observable" pathPattern="/resource1" put="true">
+      <coap:response responseCode="CHANGED" responsePayload="#[null]" />
 			<coap:response-options maxAge="10"/>
-		</coap:listener>
-		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="517312b9-2f6c-4834-970f-5a9de73254f9" mimeType="text/plain" encoding="UTF-8"/>
-	</flow>
-	
-	<flow name="mule-coap-observable-service-resource2" doc:id="e6ef4ce1-b51f-4eb7-b878-fc25be412f61" >
-		<coap:listener doc:name="Respond with maxage" config-ref="CoAP_Server_Observable" get="true" pathPattern="/resource2">
-			<coap:response-options maxAge="10"/>
-		</coap:listener>
-		<set-payload value="resource2 content" doc:name="resource2 content" doc:id="2444d651-9111-4698-a026-cbbed120f5a5" mimeType="text/plain" encoding="UTF-8"/>
-		<logger level="INFO" doc:name="Logger" doc:id="61a91a14-dbd2-4a8f-a9fe-0235e406f88e" />
-	</flow>
+    </coap:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="aed1fd86-d98c-4e24-9d2c-6ad9b709876b" />
+		<os:store doc:name="Store" doc:id="b90c31c8-ee22-4e40-a6de-2c560c332207" key="#[attributes.options.uriPath[0] as String]" objectStore="observed_server_store"/>
+		<coap:notify doc:name="Notify" config-ref="CoAP_Server_Observable" pathPattern="#['/' ++ attributes.options.uriPath[0]]"/>
+  </flow>
 	
 	<flow name="mule-coap-observeFlow" doc:id="119e6e7f-2d01-4b0f-a33b-3ef4673f3b97" >
 		<scheduler doc:name="Schedule notifications" doc:id="155c3b2e-1c50-4c2f-8e71-ad5801e7a021" >
@@ -107,13 +132,5 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 			</scheduling-strategy>
 		</scheduler>
 		<coap:notify doc:name="Notify observing clients" config-ref="CoAP_Server_Observable" pathPattern="/*"/>
-	</flow>
-	<flow name="mule-coap-observe-mutate-put" doc:id="d13d15f5-bec1-4e8a-a875-8fdc2e5e2673" >
-		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Observable" pathPattern="/mutate" put="true"/>
-		<coap:resource-add doc:name="Resource add" config-ref="CoAP_Server_Observable" resourcePath="/resource2" get="true" observable="true"/>
-	</flow>
-	<flow name="mule-coap-observe-mutate-delete" doc:id="c5eaffde-bb41-4711-aabd-16a95fe5444b" >
-		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Observable" pathPattern="/mutate" delete="true"/>
-		<coap:resource-remove doc:name="Resource remove" config-ref="CoAP_Server_Observable" pathPattern="/resource2"/>
 	</flow>
 </mule>

@@ -33,122 +33,48 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 		<coap:endpoint udpEndpoint="Udp_endpoint" />
 	</coap:client-config>
 		
-	<coap:client-config name="CoAP_Client1" doc:name="CoAP Client" host="californium.eclipseprojects.io" port="5683" >
+	<coap:client-config name="CoAP_Client1" doc:name="CoAP Client" host="californium.eclipseprojects.io" port="5683" path="/test">
 		<coap:endpoint udpEndpoint="Udp_endpoint" />
 	</coap:client-config>
 	
 	<coap:udp-endpoint name="Udp_endpoint" doc:name="Udp endpoint" logCoapMessages="true" >
 		<coap:log-health-status healthStatusInterval="60s" />
 	</coap:udp-endpoint>
-
-
-	<flow name="mule-coap-simple-client-eclipseprojects" doc:id="929b9e76-03b8-48f9-b070-65e8218a3cf3" >
-		<http:listener doc:name="Listener" doc:id="fff6ab9c-23e4-4ae8-b8f5-645a10bc1f45" config-ref="HTTP_Listener_config" path="/simple/eclipseprojects"/>
-		<coap:request doc:name="GET eclipseprojects test" config-ref="CoAP_Client1" requestCode="GET" path="/test">
-			<coap:request-options />
-		</coap:request>
-		<logger level="INFO" doc:name="Log response" doc:id="3aeb9f7f-6066-463d-b532-7a1cad830873" />
-		<parse-template doc:name="display results" doc:id="769cadaf-9d04-40b8-9816-32db66001a80" outputMimeType="text/html">
-			<content >&lt;html&gt;
-  &lt;header&gt;
-    &lt;title&gt;Cloud GET request&lt;/title&gt;
-    &lt;link rel=&quot;icon&quot; type=&quot;image/svg&quot; href=&quot;/gui/icon/icon.svg&quot;&gt;
-  &lt;/header&gt;
-&lt;body&gt;
-	&lt;h3&gt;Cloud GET request&lt;/h3&gt;
-	&lt;h4&gt;Request:&lt;/h4&gt;
-	&lt;p&gt;
-	&lt;code&gt;GET coap://californium.eclipseprojects.io/test&lt;/code&gt;
-	&lt;/p&gt;
-	&lt;h4&gt;Response:&lt;/h4&gt;
-	&lt;p&gt;
-	&lt;pre&gt;&lt;code&gt;#[attributes.responseCode]&lt;/code&gt;&lt;/pre&gt;
-	&lt;/p&gt;
-	&lt;p&gt;
-	&lt;pre&gt;&lt;code&gt;#[payload]&lt;/code&gt;&lt;/pre&gt;
-	&lt;/p&gt;
-&lt;/body&gt;
-&lt;/html&gt;</content>
-		</parse-template>
-	</flow>
-
-
-	<flow name="mule-coap-simple-client-get-flow" doc:id="10bee27c-b490-4b8f-bc6f-dadc443cce92" >
-		<http:listener doc:name="Listener" doc:id="11c2611c-a0d2-4432-ade6-304530c21556" config-ref="HTTP_Listener_config" path="/simple/get"/>
-		<coap:request doc:name="GET my_first_resource" config-ref="CoAP_Client" requestCode="GET" path="/my_first_resource">
-			<coap:request-options />
-		</coap:request>
-		<logger level="INFO" doc:name="Log response" doc:id="f0009636-cbd6-4d88-b0f1-7ecc9e53d2a8" />
-		<parse-template doc:name="display results" doc:id="a638ea6f-8526-429b-b693-e200fa3dfb5f" outputMimeType="text/html" >
-			<content >&lt;html&gt;
-  &lt;header&gt;
-    &lt;title&gt;Local GET request&lt;/title&gt;
-    &lt;link rel=&quot;icon&quot; type=&quot;image/svg&quot; href=&quot;/gui/icon/icon.svg&quot;&gt;
-  &lt;/header&gt;
-&lt;body&gt;
-	&lt;h3&gt;Local GET request&lt;/h3&gt;
-	&lt;h4&gt;Request:&lt;/h4&gt;
-	&lt;p&gt;
-	&lt;code&gt;GET coap://127.0.0.1/my_first_resource&lt;/code&gt;
-	&lt;/p&gt;
-	&lt;h4&gt;Response:&lt;/h4&gt;
-	&lt;p&gt;
-	&lt;pre&gt;&lt;code&gt;#[attributes.responseCode]&lt;/code&gt;&lt;/pre&gt;
-	&lt;/p&gt;
-	&lt;p&gt;
-	&lt;pre&gt;&lt;code&gt;#[payload]&lt;/code&gt;&lt;/pre&gt;
-	&lt;/p&gt;
-&lt;/body&gt;
-&lt;/html&gt;</content>
-		</parse-template>
-	</flow>
 	
 	<flow name="mule-coap-simple-client-put-flow" doc:id="ad2af8dd-f381-46a4-ba4e-f3604a8ccb26" >
-        <http:listener doc:name="Listener" doc:id="03508129-bf1d-4afa-9d51-d20a03301ea5" config-ref="HTTP_Listener_config" path="/simple/put/*"/>
+        <http:listener doc:name="Listener" doc:id="03508129-bf1d-4afa-9d51-d20a03301ea5" config-ref="HTTP_Listener_config" path="/simple/*"/>
 		<choice doc:name="Choice" doc:id="24f12bd4-0135-479c-af07-aebf9f160119" >
-			<when expression="#[attributes.relativePath == '/simple/put/action']">
-				<set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="5b328f07-fed4-4f86-833e-0389576bc0dc" variableName="putContent"/>
+      <when expression="#[attributes.relativePath == '/simple/cloud_get']">
+				<coap:request requestCode="GET" doc:name="GET eclipseprojects test" config-ref="CoAP_Client1">
+					<coap:request-options />
+				</coap:request>
+      </when>
+      <when expression="#[attributes.relativePath == '/simple/my_first_resource_get']">
+				<coap:request requestCode="GET" doc:name="GET my_first_resource" config-ref="CoAP_Client" path="/my_first_resource" >
+					<coap:request-options />
+				</coap:request>
+      </when>
+      <when expression="#[attributes.relativePath == '/simple/my_second_resource_get']">
+				<coap:request requestCode="GET" doc:name="GET /my_second_resource" config-ref="CoAP_Client" path="/my_second_resource" >
+					<coap:request-options />
+				</coap:request>
+      </when>
+      <when expression="#[attributes.relativePath == '/simple/my_first_resource_put']">
+        <set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="8e80eeff-9606-4ab9-a8e2-3d5b0ea1368f" variableName="putContent" />
 				<coap:request doc:name="PUT my_first_resource" config-ref="CoAP_Client" requestCode="PUT" path="/my_first_resource">
-					<coap:request-payload><![CDATA[#[vars.putContent]]]></coap:request-payload>
+          <coap:request-payload><![CDATA[#[vars.putContent]]]></coap:request-payload></coap:request>
+      </when>
+      <when expression="#[attributes.relativePath == '/simple/my_second_resource_put']">
+        <set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="9ae274bb-5d10-4043-8260-196066803331" variableName="putContent"/>
+        <coap:request doc:name="PUT my_second_resource" config-ref="CoAP_Client" requestCode="PUT" path="/my_second_resource">
+          <coap:request-payload><![CDATA[#[vars.putContent]]]></coap:request-payload>
 		</coap:request>
-				<logger level="INFO" doc:name="Log response" doc:id="9891aa19-e0bc-4fda-83fc-b1da49376118" />
-				<set-variable value="#[attributes.responseCode]" doc:name="Set putResponse" doc:id="7e1bdd08-97d7-4f86-b9e3-7332cfa6d922" variableName="putResponse"/>
 			</when>
 		</choice>
-        <coap:request requestCode="GET" doc:name="GET my_first_resource" config-ref="CoAP_Client" path="/my_first_resource">
-			<coap:request-options />
-		</coap:request>
-		<parse-template doc:name="display results" doc:id="ea2c1a2f-923e-4046-90dd-109df20736e4" outputMimeType="text/html" >
-			<content >&lt;html&gt;
-  &lt;header&gt;
-    &lt;title&gt;Local PUT request&lt;/title&gt;
-    &lt;link rel=&quot;icon&quot; type=&quot;image/svg&quot; href=&quot;/gui/icon/icon.svg&quot;&gt;
-  &lt;/header&gt;
-&lt;body&gt;
-	&lt;h3&gt;Local PUT request&lt;/h3&gt;
-	&lt;h4&gt;Request:&lt;/h4&gt;
-	&lt;p&gt;
-	&lt;code&gt;PUT coap://127.0.0.1/my_first_resource&lt;/code&gt;
-	&lt;/p&gt;
-	&lt;p&gt;
-&lt;form action=&quot;/simple/put/action&quot;&gt;
-  &lt;label for=&quot;fname&quot;&gt;Content to put:&lt;/label&gt;&lt;br&gt;
-  &lt;input type=&quot;text&quot; id=&quot;requestPayload&quot; name=&quot;requestPayload&quot; value=&quot;&quot;&gt;&lt;br&gt;
-  &lt;input type=&quot;submit&quot; value=&quot;Submit&quot;&gt;
-&lt;/form&gt; 	
-	&lt;/p&gt;
-	&lt;h4&gt;Response:&lt;/h4&gt;
-	&lt;p&gt;
-	&lt;pre&gt;&lt;code&gt;#[vars.putResponse]&lt;/code&gt;&lt;/pre&gt;
-	&lt;/p&gt;
-	&lt;/p&gt;
-	&lt;h4&gt;Actual resource content:&lt;/h4&gt;
-	&lt;p&gt;
-	&lt;p&gt;
-	&lt;pre&gt;&lt;code&gt;#[payload]&lt;/code&gt;&lt;/pre&gt;
-	&lt;/p&gt;
-&lt;/body&gt;
-&lt;/html&gt;</content>
+        <logger level="INFO" doc:name="Log response" doc:id="9891aa19-e0bc-4fda-83fc-b1da49376118" />
+		<set-variable value="#[attributes.responseCode default '']" doc:name="Set responseCode" doc:id="7e1bdd08-97d7-4f86-b9e3-7332cfa6d922" variableName="responseCode" />
+		<set-variable doc:name="Set responsePayload" doc:id="22fbb77f-a402-45fc-ac84-af975f865974" variableName="responsePayload" value="#[payload default '' as String]" />
+		<parse-template doc:name="display results" doc:id="ea2c1a2f-923e-4046-90dd-109df20736e4" outputMimeType="text/html" location="templates/simple.html">
 		</parse-template>
     </flow>
     

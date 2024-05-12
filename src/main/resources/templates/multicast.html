@@ -1,0 +1,22 @@
+<html>
+  <header>
+    <title>Multicast request</title>
+    <link rel="icon" type="image/svg" href="/gui/icon/icon.svg">
+    <meta http-equiv="refresh" content="#[vars.refresh_rate default 10];url=http://localhost:8081/multicast" />
+    
+  </header>
+<body>
+  <h3>Multicast request</h3>
+  <h4>Request:</h4>
+  <p>
+    <code>GET coap://224.0.1.187:5689/resource1</code>
+  </p>
+  <p>
+    <form action="/multicast/send">
+      <input type="submit" value="Send">
+    </form>   
+  </p>
+  <h4>Responses received from services:</h4>
+  #[vars.received_responses]
+</body>
+</html>
