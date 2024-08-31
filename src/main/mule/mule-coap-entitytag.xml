@@ -45,7 +45,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 	<flow name="mule-coap-entitytag-get" doc:id="522569dd-ad66-4395-9fd9-0e6ce08f8323" >
 		<coap:listener doc:name="GET /*" config-ref="CoAP_Server_EntityTag" get="true">
 			<coap:response responseCode="#[vars.responseCode]"/>
-			<coap:response-options etag="#[vars.etag]" maxAge="30" contentFormat="#[0]"/>
+			<coap:response-options entityTag="#[vars.etag]" maxAge="30" contentFormat="#[0]"/>
 		</coap:listener>
 		<flow-ref doc:name="log request" doc:id="7be70d5c-8220-472d-841b-e16d84729380" name="mule-coap-entitytag-logrequest" />
 		<flow-ref doc:name="mule-coap-entitytag-resource-path" doc:id="80dff2d8-9636-463d-82cd-41de075575ce" name="mule-coap-entitytag-resource-path"/>
@@ -54,20 +54,19 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<os:contains doc:name="Contains" doc:id="ebf36b47-ea5b-4675-b255-77700138481c" key="#[vars.resourcepath]" target="content_available" objectStore="etag_store"/>
 		<choice doc:name="Choice" doc:id="45827a09-dd23-4992-b893-a6db65d8c886" >
 			<when expression="#[vars.content_available]">
-				<os:retrieve doc:name="Retrieve etag" doc:id="c5e38e65-d046-4abd-a220-7ce9001980f8" key="#[vars.resourcepath]" target="hex" objectStore="etag_store">
-		</os:retrieve>
-				<coap:entity-tag doc:name="Entity tag" target="etag">
+				<os:retrieve doc:name="Retrieve etag" doc:id="c5e38e65-d046-4abd-a220-7ce9001980f8" key="#[vars.resourcepath]" target="hex" objectStore="etag_store"/>
+				<coap:set-entity-tag doc:name="Entity tag" target="etag">
 					<coap:bytes >
 						<coap:from-hex hexValue="#[vars.hex]" />
 					</coap:bytes>
-				</coap:entity-tag>
+				</coap:set-entity-tag>
 			</when>
 			<otherwise>
-				<coap:entity-tag doc:name="Entity tag" target="etag">
+				<coap:set-entity-tag doc:name="Entity tag" target="etag">
 			<coap:bytes>
 				<coap:from-hex hexValue="01" />
 			</coap:bytes>
-		</coap:entity-tag>
+		</coap:set-entity-tag>
 			</otherwise>
 		</choice>
 		<foreach doc:name="For Each" doc:id="84f51cfe-5afa-4254-bf65-d0dd56f173d2" collection="#[vars.ifmatch default []]">
@@ -100,11 +99,11 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		</coap:listener>
 		<flow-ref doc:name="mule-coap-entitytag-logrequest" doc:id="318bbe33-6041-45ce-9847-8ecda33df2c2" name="mule-coap-entitytag-logrequest"/>
 		<flow-ref doc:name="mule-coap-entitytag-resource-path" doc:id="0cec64d7-e125-4308-bb05-d93ef09dd4dc" name="mule-coap-entitytag-resource-path"/>
-		<coap:entity-tag doc:name="Entity tag" target="etag">
+		<coap:set-entity-tag doc:name="Entity tag" target="etag">
 			<coap:bytes>
 				<coap:from-number numberValue="#[now() as Number]" />
 			</coap:bytes>
-		</coap:entity-tag>
+		</coap:set-entity-tag>
 		<os:store doc:name="Store etag" doc:id="19b22f87-cf49-4cf5-b127-24bb056161fa" key="#[vars.resourcepath]" objectStore="etag_store">
 			<os:value ><![CDATA[#[vars.etag.valueAsHexString]]]></os:value>
 		</os:store>
@@ -120,11 +119,11 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<flow-ref doc:name="mule-coap-entitytag-logrequest" doc:id="0f2e1549-c208-4e97-b948-e5a0f72d58bf" name="mule-coap-entitytag-logrequest"/>
 		<flow-ref doc:name="mule-coap-entitytag-resource-path" doc:id="cf0358ba-f2b2-4541-bef5-8b345dfd30ef" name="mule-coap-entitytag-resource-path"/>
 		<set-variable value="#[output text/plain --- ( vars.resourcepath default '' ) ++ '/' ++ ( payload as String default 'nieuw'  )]" doc:name="resourcepath" doc:id="85932df9-8ba6-48eb-bdcb-e040c92727bb" variableName="resourcepath" mimeType="text/plain"/>
-		<coap:entity-tag doc:name="Entity tag" target="etag">
+		<coap:set-entity-tag doc:name="Entity tag" target="etag">
 			<coap:bytes>
 				<coap:from-number numberValue="#[now() as Number]" />
 			</coap:bytes>
-		</coap:entity-tag>
+		</coap:set-entity-tag>
 		<os:store doc:name="Store etag" doc:id="08b34e82-e3da-4dfb-a509-6e8564737a49" key="#[vars.resourcepath]" objectStore="etag_store">
 			<os:value ><![CDATA[#[vars.etag.valueAsHexString]]]></os:value>
 		</os:store>
