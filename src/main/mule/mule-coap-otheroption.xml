@@ -28,17 +28,27 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
 	
+	<coap:global-config name="coap_config">
+		<coap:other-option-configs >
+			<coap:other-option-config alias="myOption4" number="65304"  format="STRING" maxBytes="10" />
+			<coap:other-option-config alias="myCriticalOption5" number="65305" maxBytes="10" />
+			<coap:other-option-config alias="myOption6" number="65306" format="INTEGER" maxBytes="10" />
+			<coap:other-option-config alias="myIgnoredOption8" number="65308" maxBytes="20" />
+            <coap:other-option-config alias="myMultiOption10" number="65310" format="INTEGER" singleValue="false" maxBytes="4" />
+		</coap:other-option-configs>
+	</coap:global-config>
+
 	<coap:server-config name="CoAP_Server_OtherOption" doc:name="CoAP Server" >
 		<coap:endpoint >
-			<coap:udp-endpoint logCoapMessages="true">
+			<coap:udp-endpoint logTraffic="true">
 				<coap:socket-params bindToHost="127.0.0.1" bindToPort="5691" />
 				<coap:option-params >
-					<coap:other-option-configs >
-						<coap:other-option-config alias="myOption4" number="65304"  format="STRING" maxBytes="10" />
-						<coap:other-option-config alias="myCriticalOption5" number="65305" maxBytes="10" />
-						<coap:other-option-config alias="myOption6" number="65306" format="INTEGER" maxBytes="30" />
-            <coap:other-option-config alias="myMultiOption10" number="65310" format="INTEGER" singleValue="false" maxBytes="4" />
-					</coap:other-option-configs>
+					<coap:accept-other-options>
+						<coap:accept-other-option alias="myOption4"/>
+						<coap:accept-other-option alias="myCriticalOption5"/>
+						<coap:accept-other-option alias="myOption6"/>
+						<coap:accept-other-option alias="myMultiOption10"/>
+					</coap:accept-other-options>
 				</coap:option-params>
 			</coap:udp-endpoint>
 		</coap:endpoint>
@@ -50,23 +60,23 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		
 	<coap:client-config name="CoAP_Client_OtherOption" doc:name="CoAP_Client_Unicast" host="127.0.0.1" port="5691">
 		<coap:endpoint >
-			<coap:udp-endpoint logCoapMessages="true">
+			<coap:udp-endpoint logTraffic="true">
 				<coap:socket-params bindToHost="127.0.0.1" bindToPort="0" />
 				<coap:option-params >
-					<coap:other-option-configs >
-						<coap:other-option-config alias="myOption4" number="65304" format="STRING" maxBytes="20" />
-						<coap:other-option-config alias="myCriticalOption5" number="65305" maxBytes="10" />
-			            <coap:other-option-config alias="myOption6" number="65306" format="INTEGER" maxBytes="10" />
-			            <coap:other-option-config alias="myIgnoredOption8" number="65308" maxBytes="20" />
-						<coap:other-option-config alias="myMultiOption10" number="65310" format="INTEGER" singleValue="false" maxBytes="4" />
-					</coap:other-option-configs>
+					<coap:accept-other-options>
+						<coap:accept-other-option alias="myOption4"/>
+						<coap:accept-other-option alias="myCriticalOption5"/>
+						<coap:accept-other-option alias="myOption6"/>
+						<coap:accept-other-option alias="myIgnoredOption8"/>
+						<coap:accept-other-option alias="myMultiOption10"/>
+					</coap:accept-other-options>
 				</coap:option-params>
 			</coap:udp-endpoint>
 		</coap:endpoint>
 	</coap:client-config>
 	
 	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="started">
-		<coap:listener doc:name="Listener" config-ref="CoAP_Server_OtherOption" post="true" pathPattern="/do_request" get="true"/>
+		<coap:listener doc:name="Listener" config-ref="CoAP_Server_OtherOption" post="true" pathPattern="/do_request"/>
 		<coap:request doc:name="Request with other options" config-ref="CoAP_Client_OtherOption" requestCode="GET" path="/resource_with_otheroptions">
 			<coap:request-options >
 				<coap:other-options >
@@ -105,8 +115,8 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		<logger level="INFO" doc:name="Log myOption4 value" doc:id="872d5c0e-d626-474e-b15f-4a589f9ccfb4" message="#[attributes.options.other.myOption4.value]" />
 		<logger level="INFO" doc:name="Log myCriticalOption5 value" doc:id="7a664a74-809b-444f-8ab0-d5c85d3dcbd4" message="#[attributes.options.other.myCriticalOption5.valueAsHex]" />
 		<logger level="INFO" doc:name="Log myOption6 value" doc:id="74757f18-39e7-4503-b255-a4f086e5c9ed" message="#[attributes.options.other.myOption6.valueAsNumber]" />
-		<logger level="INFO" doc:name="Log myMultiOption10" doc:id="5015b66d-b1ac-42c6-968c-2a30113c68e5" message="#[attributes.options.other.*myMultiOption10]"/>
-		<foreach doc:name="For Each myMultiOption10" doc:id="4bb5b70b-4dbc-44c7-aad4-fc83cbed6fb6" collection="#[attributes.options.other.*myMultiOption10]">
+		<logger level="INFO" doc:name="Log myMultiOption10" doc:id="5015b66d-b1ac-42c6-968c-2a30113c68e5" message="#[attributes.options.other[?($.alias == 'myMultiOption10')]]"/>
+		<foreach doc:name="For Each myMultiOption10" doc:id="4bb5b70b-4dbc-44c7-aad4-fc83cbed6fb6" collection="#[attributes.options.other[?($.alias == 'myMultiOption10')]]">
 			<logger level="INFO" doc:name="Log myMultiOption10 value" doc:id="f5c7eda6-8e4b-4e34-9f68-6843cd450e8b" message="#[payload.valueAsNumber]" />
 		</foreach>
 		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="0bd6dda5-e712-4fbc-b280-34297c449063" mimeType="text/plain" encoding="UTF-8"/>

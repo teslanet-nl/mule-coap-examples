@@ -33,7 +33,7 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 	
 	<coap:server-config name="CoAP_Server_Multicast-1" doc:name="CoAP Server" >
 		<coap:endpoint >
-			<coap:multicast-udp-endpoint logCoapMessages="true" >
+			<coap:multicast-udp-endpoint logTraffic="true" >
 				<coap:socket-params bindToPort="5689" />
 				<coap:exchange-params leisure="1m" >
 					<coap:deduplicator >
@@ -59,7 +59,7 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 	
 	<coap:server-config name="CoAP_Server_Multicast-2" doc:name="CoAP Server" >
 		<coap:endpoint >
-			<coap:multicast-udp-endpoint logCoapMessages="true" >
+			<coap:multicast-udp-endpoint logTraffic="true" >
 				<coap:socket-params bindToPort="5689" />
 				<coap:exchange-params leisure="1m" >
 					<coap:deduplicator >
@@ -85,7 +85,7 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 		
 	<coap:client-config name="CoAP_Client_Multicast" doc:name="CoAP_Client_Multicast" confirmable="false" host="224.0.1.187" port="5689" path="/resource1">
 		<coap:endpoint >
-			<coap:udp-endpoint logCoapMessages="true">
+			<coap:udp-endpoint logTraffic="true">
 				<coap:socket-params bindToHost="127.0.0.1" bindToPort="0" />
 			</coap:udp-endpoint>
 		</coap:endpoint>

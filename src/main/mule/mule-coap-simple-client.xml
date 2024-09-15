@@ -37,7 +37,7 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 		<coap:endpoint udpEndpoint="Udp_endpoint" />
 	</coap:client-config>
 	
-	<coap:udp-endpoint name="Udp_endpoint" doc:name="Udp endpoint" logCoapMessages="true" >
+	<coap:udp-endpoint name="Udp_endpoint" doc:name="Udp endpoint" logTraffic="true" >
 		<coap:log-health-status healthStatusInterval="60s" />
 	</coap:udp-endpoint>
 	

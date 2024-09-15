@@ -33,7 +33,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 	
 	<coap:server-config name="CoAP_Server_Observable" doc:name="CoAP_Server_Observable" >
 		<coap:endpoint >
-			<coap:udp-endpoint logCoapMessages="true">
+			<coap:udp-endpoint logTraffic="true">
 				<coap:socket-params bindToHost="127.0.0.1" bindToPort="5692" />
 			</coap:udp-endpoint>
 		</coap:endpoint>
