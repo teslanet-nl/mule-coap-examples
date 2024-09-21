@@ -37,7 +37,7 @@
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<app.runtime>4.3.0-20230417</app.runtime>
 		<mule.maven.plugin.version>4.0.0</mule.maven.plugin.version>
-		<mule.coap.connector.version>3.0.0-M5-T53-SNAPSHOT</mule.coap.connector.version>
+		<mule.coap.connector.version>3.0.0-M5</mule.coap.connector.version>
 	</properties>
 
 	<build>
