@@ -11,29 +11,31 @@
     </style>
     </header>
 <body>
-  <h3>Observe examples</h3>
+  <h3>Client observes resources and receives notifications from server.</h3>
   <p>
     A CoAP client has observers that observe specific resources on the server. 
-    The server sends a notifications to the observer when the content of the resource had been changed or when the max age period has elapsed.
+    The server sends a notifications to the observer when the content of the resource is changed or when the max age period has elapsed.
+    The max age of this resource is set to 10 seconds. 
   </p>
   <h4>Request:</h4>
   <p>
     <code>GET(Observe) coap://127.0.0.1:5692/resource1</code>
     <form action="/observe/add_observer1">
-      <input type="submit" value="Add">
+      <input type="submit" value="Observer add">
     </form> 
   </p>
-  <p><code>PUT coap://127.0.0.1:5692/resource1</code>
+  <p>
+    <code>PUT coap://127.0.0.1:5692/resource1</code>
     <form action="/observe/put_resource1">
-      <label for="fname">payload</label>
+      <label for="requestPayload">payload</label>
       <input type="text" id="requestPayload" name="requestPayload" value="" >
-      <input type="submit" value="Send">
+      <input type="submit" value="Put">
     </form>   
   </p>
   <p>
     <code>GET(Observe cancel) coap://127.0.0.1:5692/resource1</code>
     <form action="/observe/remove_observer1">
-      <input type="submit" value="Remove">
+      <input type="submit" value="Observer remove">
     </form> 
   </p>
   <p>

@@ -91,7 +91,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
       <os:retrieve doc:name="Retrieve" doc:id="a77770d3-de68-4947-aac8-57ca6cab9b04" key="#[payload]" objectStore="observe_store" target="notification">
         <os:default-value ><![CDATA[#['']]]></os:default-value>
       </os:retrieve>
-      <set-variable value="#[output text/plain &#10;--- &#10;( vars.received_notifications default '' ) ++ '&lt;p&gt;&lt;code&gt;' ++ ( payload as String default '' ) ++ ' ' ++ vars.notification as String ++ '&lt;/code&gt;&lt;/p&gt;']" doc:name="Set received_notifications" doc:id="4b7839b4-322f-4eb1-b814-c0fb20f3aa73" variableName="received_notifications" mimeType="text/plain"/>
+      <set-variable value="#[output text/plain &#10;--- &#10;( vars.received_notifications default '' ) ++ '&lt;p&gt;&lt;em&gt;&lt;code&gt;' ++ ( payload as String default '' ) ++ ' ' ++ vars.notification as String ++ '&lt;/code&gt;&lt;/em&gt;&lt;/p&gt;']" doc:name="Set received_notifications" doc:id="4b7839b4-322f-4eb1-b814-c0fb20f3aa73" variableName="received_notifications" mimeType="text/plain"/>
     </foreach>
     <parse-template doc:name="display results" doc:id="e2197a75-1f3f-49bd-8c9a-8ecf7038c1fe" outputMimeType="text/html" location="templates/observe.html">
     </parse-template>
@@ -107,22 +107,21 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 	
   <flow name="mule-coap-observable-service-get" doc:id="216e34ff-fa3b-430d-9b9b-1b6a2a04003d" >
     <coap:listener doc:name="Respond with maxage" config-ref="CoAP_Server_Observable" get="true">
-			<coap:response-options maxAge="10" contentFormat="0"/>
+			<coap:response maxAge="10" contentFormat="0"/>
     </coap:listener>
 		<logger level="INFO" doc:name="Logger" doc:id="4931f957-f75d-409b-9dc9-1f95a6a8b240" />
-		<os:retrieve doc:name="Retrieve" doc:id="0c7f1b2d-8d1d-43b0-b6ef-8e5fcca391f1" key="#[attributes.options.uriPath[0] as String]" objectStore="observed_server_store">
+		<os:retrieve doc:name="Retrieve" doc:id="0c7f1b2d-8d1d-43b0-b6ef-8e5fcca391f1" key="#[attributes.requestPath]" objectStore="observed_server_store">
 			<os:default-value ><![CDATA[empty]]></os:default-value>
 		</os:retrieve>
   </flow>
   
   <flow name="mule-coap-observable-service-put" doc:id="f4c56c05-aa05-47d4-93ad-15fff4a04ffa" >
     <coap:listener doc:name="Respond with maxage" config-ref="CoAP_Server_Observable" pathPattern="/resource1" put="true">
-      <coap:response responseCode="CHANGED" responsePayload="#[null]" />
-			<coap:response-options maxAge="10"/>
+      <coap:response  responseCode="CHANGED" responsePayload="#[null]"  maxAge="10"/>
     </coap:listener>
 		<logger level="INFO" doc:name="Logger" doc:id="aed1fd86-d98c-4e24-9d2c-6ad9b709876b" />
-		<os:store doc:name="Store" doc:id="b90c31c8-ee22-4e40-a6de-2c560c332207" key="#[attributes.options.uriPath[0] as String]" objectStore="observed_server_store"/>
-		<coap:notify doc:name="Notify" config-ref="CoAP_Server_Observable" pathPattern="#['/' ++ attributes.options.uriPath[0]]"/>
+		<os:store doc:name="Store" doc:id="b90c31c8-ee22-4e40-a6de-2c560c332207" key="#[attributes.requestPath]" objectStore="observed_server_store"/>
+		<coap:notify doc:name="Notify" config-ref="CoAP_Server_Observable" pathPattern="#[attributes.requestPath as String]"/>
   </flow>
 	
 	<flow name="mule-coap-observeFlow" doc:id="119e6e7f-2d01-4b0f-a33b-3ef4673f3b97" >

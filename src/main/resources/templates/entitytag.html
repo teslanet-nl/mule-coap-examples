@@ -1,0 +1,60 @@
+<html>
+  <header>
+    <title>Simple request examples</title>
+    <link rel="icon" type="image/svg" href="/gui/icon/icon.svg">
+    <style>
+      body {background-color: white;}
+      h1   {color: black;}
+      p    {color: black;}
+      input { display:inline; }
+    </style>
+    </header>
+<body>
+  <h3>Simple client issuing GET and PUT requests.</h3>
+  <p>
+    GET requests retrieve resource content from a server. 
+    The content on the server can be altered by issuing a PUT request with the new content as payload.
+  </p>
+  <h4>Request:</h4>
+  <p>
+    <code>GET coap://californium.eclipseprojects.io/test</code>
+    <form action="/simple/cloud_get">
+      <input type="submit" value="Send">
+    </form> 
+  </p>
+  <p><code>PUT coap://127.0.0.1/my_first_resource</code>
+    <form action="/simple/my_first_resource_put">
+      <label for="fname">payload:</label>
+      <input type="text" id="requestPayload" name="requestPayload" value="" >
+      <input type="submit" value="Send">
+    </form>   
+  </p>
+  <p>
+    <code>GET coap://127.0.0.1/my_first_resource</code>
+    <form action="/simple/my_first_resource_get">
+      <input type="submit" value="Send">
+    </form> 
+  </p>
+  <p>
+    <code>PUT coap://127.0.0.1/my_second_resource</code></td>
+    <form action="/simple/my_second_resource_put">
+      <label for="fname">payload:</label>
+      <input type="text" id="requestPayload" name="requestPayload" value="">
+      <input type="submit" value="Send">
+    </form>   
+  </p>
+  <p>
+    <code>GET coap://127.0.0.1/my_second_resource_get</code>
+    <form action="/simple/my_second_resource_get">
+      <input type="submit" value="Send">
+    </form> 
+  </p>
+  <h4>Response:</h4>
+  <p>
+  <pre><code>#[vars.responseCode]</code></pre>
+  </p>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+</body>
+</html>

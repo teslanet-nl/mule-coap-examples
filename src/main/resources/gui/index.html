@@ -1,40 +1,122 @@
-<html>
-  <header>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  #%L
+  Mule CoAP Connector examples
+  %%
+  Copyright (C) 2019 - 2024 (teslanet.nl) Rogier Cobben
+  
+  Contributors:
+      (teslanet.nl) Rogier Cobben - initial creation
+  %%
+  This program and the accompanying materials are made available under the
+  terms of the Eclipse Public License 2.0 which is available at
+  http://www.eclipse.org/legal/epl-2.0.
+  
+  This Source Code may also be made available under the following Secondary
+  Licenses when the conditions for such availability set forth in the Eclipse
+  Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+  with the GNU Classpath Exception which is
+  available at https://www.gnu.org/software/classpath/license.html.
+  
+  SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+  #L%
+  -->
+ <!DOCTYPE html>
+<html lang="nl-NL">
+  <head>
+    <meta charset="utf-8">
     <title>Mule CoAP Connector examples</title>
-    <link rel="icon" type="image/svg" href="gui/icon/icon.svg">
+    <link rel="icon" type="image/svg" href="/icon.svg">
     <style>
-      table { border-collapse: collapse; width: 100%; }
-      tr { border-bottom: 1px solid #ddd; }
-    </style>
-  </header>
-<body>
-<img src="gui/icon/icon.svg" alt="icon"  width="100" height="100"/>
+        body {
+  font-family: Arial, Helvetica, sans-serif;
+        
+        }
+        
+        .container {
+            display: grid;
+            grid-template-areas:
+                "header header"
+                "sidebar content";
+            grid-template-columns: 1fr 3fr;
+            grid-template-rows: auto 1fr;
+            height: calc(100vh - 40px);
+            gap: 20px;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: white;
+            font: Arial, Helvetica, sans-serif;
+        }
+            
+        header {
+            grid-area: header;
+            background-color: Peru ;
+            border-radius: 5px;
+            padding: 12px;
+            text-align: center;
+            font-size: 12px;
+            color: white;
+        }
 
-<h1>Mule CoAP Connector examples</h1>
-<p>
-  This Mule 4 application contains examples of usage of the Mule CoAP Connector.
-  These are working examples that can be triggered via this web-front-end. 
-  The examples log the CoAP requests and responses to give insight in the inner workings. 
-  Check out the Mule flows to see how the Mule CoAP Connector is used to put CoAP to work.
-</p><p>
-  Click on the links below to access the different examples.
-</p><p>
-  <table >
-  <tr>
-    <th>Example</th>
-    <th>Description</th>
-  </tr>
-  <tr>
-    <td><a href="simple/get" target="_blank">Simple request examples</a></td>
-    <td>Simple client issuing GET and PUT requests.</td>
-  </tr>
-  <tr>
-    <td><a href="/observe" target="_blank">Observe resources</a></td>
-    <td>Client observes resources and receives notifications from server.</td>
-  </tr>
-  <tr>
-    <td><a href="/multicast" target="_blank">Multicast request</a></td>
-    <td>Client requests to all listening servers.</td>
-  </tr>
-</table>
-</body></html>
+        article {
+            grid-area: content;
+            overflow: hidden;
+        }
+
+        nav {
+            grid-area: sidebar;
+            overflow: scroll;
+        }
+
+        footer {
+            grid-area: onder;
+        }
+
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .responsive-iframe {
+            position: relative;
+            top: 0px;
+            left: 0px;
+            bottom: 0px;
+            right: 0px;
+            width: 100%;
+            height: 100%;
+            border: none;
+            }
+            
+        .logo {
+          float: left;
+          vertical-align: middle;
+          width: 100px;
+        }
+    </style>
+    </header>
+<body>
+<div class="container">
+  <header>
+    <img class="logo" src="/icon.svg" />
+    <h1>Mule CoAP Connector examples</h1>
+    <p>CoAP examples using the Mule CoAP Connector</p>
+  </header>
+  <nav>
+      <ul>
+        <li><a href="about" target="iframe_a">About</a></li>
+        <li>Examples:</a></li>
+        <li><a href="/simple" target="iframe_a">Simple request examples</a></li>
+        <li><a href="/observe" target="iframe_a">Observe resources</a></li>
+        <li><a href="/multicast" target="iframe_a">Multicast request</a></li>
+        <li><a href="/entitytag" target="iframe_a">Entity Tag usage</a></li>
+        <li><a href="/otheroption" target="iframe_a">Other option usage</a></li>
+     </ul>
+    </nav>
+  <article>
+    <iframe class="responsive-iframe" name="iframe_a" src="about"/>
+  </article>
+</div>
+
+</body>
+</html>

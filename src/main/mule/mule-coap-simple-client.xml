@@ -45,24 +45,19 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
         <http:listener doc:name="Listener" doc:id="03508129-bf1d-4afa-9d51-d20a03301ea5" config-ref="HTTP_Listener_config" path="/simple/*"/>
 		<choice doc:name="Choice" doc:id="24f12bd4-0135-479c-af07-aebf9f160119" >
       <when expression="#[attributes.relativePath == '/simple/cloud_get']">
-				<coap:request requestCode="GET" doc:name="GET eclipseprojects test" config-ref="CoAP_Client1">
-					<coap:request-options />
-				</coap:request>
+				<coap:request  requestCode="GET" doc:name="GET eclipseprojects test" config-ref="CoAP_Client1"  />
       </when>
       <when expression="#[attributes.relativePath == '/simple/my_first_resource_get']">
-				<coap:request requestCode="GET" doc:name="GET my_first_resource" config-ref="CoAP_Client" path="/my_first_resource" >
-					<coap:request-options />
-				</coap:request>
+			<coap:request  requestCode="GET" doc:name="GET my_first_resource" config-ref="CoAP_Client" path="/my_first_resource"  />
       </when>
       <when expression="#[attributes.relativePath == '/simple/my_second_resource_get']">
-				<coap:request requestCode="GET" doc:name="GET /my_second_resource" config-ref="CoAP_Client" path="/my_second_resource" >
-					<coap:request-options />
-				</coap:request>
+			<coap:request  requestCode="GET" doc:name="GET /my_second_resource" config-ref="CoAP_Client" path="/my_second_resource"  />
       </when>
       <when expression="#[attributes.relativePath == '/simple/my_first_resource_put']">
         <set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="8e80eeff-9606-4ab9-a8e2-3d5b0ea1368f" variableName="putContent" />
-				<coap:request doc:name="PUT my_first_resource" config-ref="CoAP_Client" requestCode="PUT" path="/my_first_resource">
-          <coap:request-payload><![CDATA[#[vars.putContent]]]></coap:request-payload></coap:request>
+			<coap:request doc:name="PUT my_first_resource" config-ref="CoAP_Client" requestCode="PUT" path="/my_first_resource">
+          		<coap:request-payload><![CDATA[#[vars.putContent]]]></coap:request-payload>
+          	</coap:request>
       </when>
       <when expression="#[attributes.relativePath == '/simple/my_second_resource_put']">
         <set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="9ae274bb-5d10-4043-8260-196066803331" variableName="putContent"/>

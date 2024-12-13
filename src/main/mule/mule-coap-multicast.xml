@@ -83,6 +83,32 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 		</coap:resources>
 	</coap:server-config>
 		
+	<coap:server-config name="CoAP_Server_Multicast-3" doc:name="CoAP Server" >
+		<coap:endpoint >
+			<coap:multicast-udp-endpoint logTraffic="true" >
+				<coap:socket-params bindToPort="5689" />
+				<coap:exchange-params leisure="1m" >
+					<coap:deduplicator >
+						<coap:crop-rotation />
+					</coap:deduplicator>
+					<coap:congestion-control >
+						<coap:cocoa-strong />
+					</coap:congestion-control>
+				</coap:exchange-params>
+				<coap:log-health-status healthStatusInterval="2m" />
+				<coap:multicast-params outgoingAddress="127.0.0.1">
+					<coap:join >
+						<coap:multicast-group group="224.0.1.187" networkInterface="lo" />
+					</coap:join>
+				</coap:multicast-params>
+				<coap:udp-params outCapacity="500" />
+			</coap:multicast-udp-endpoint>
+		</coap:endpoint>
+		<coap:resources >
+			<coap:resource resourceName="resource1" get="true" />
+		</coap:resources>
+	</coap:server-config>
+
 	<coap:client-config name="CoAP_Client_Multicast" doc:name="CoAP_Client_Multicast" confirmable="false" host="224.0.1.187" port="5689" path="/resource1">
 		<coap:endpoint >
 			<coap:udp-endpoint logTraffic="true">
@@ -123,26 +149,32 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 		<coap:response-listener doc:name="Response listener" responseHandler="Response_handler_Multicast"/>
 		<logger level="INFO" doc:name="Logger" doc:id="2cde8c35-a929-430f-827f-312586d2dc6e" />
 		<os:store doc:name="Store response" doc:id="28e09ba5-56ed-483a-87b9-5a082e4bbdc8" key="#[correlationId]" objectStore="multicast_response_store">
-			<os:value ><![CDATA[#[( attributes.remoteAddress  default 'empty' ) ++ ' ' ++ ( attributes.responseCode  default 'empty' ) ++ ' ' ++ ( payload as String )]]]></os:value>
+			<os:value ><![CDATA[#[( attributes.remoteAddress  default 'empty' ) ++ ' ' ++ ( attributes.responseCode  default 'empty' ) ++ ' <em>' ++ ( payload as String ) ++ '</em>']]]></os:value>
 		</os:store>
 	</flow>
 	
 	<flow name="mule-coap-multicast-service-1" doc:id="7ad4d237-f45f-4abd-b934-8bf4794f7875" >
 		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Multicast-1" get="true" pathPattern="/resource1">
-			<coap:response responseCode="CONTENT" />
-			<coap:response-options/>
+			<coap:response  responseCode="CONTENT" />
 		</coap:listener>
 		<logger level="INFO" doc:name="Logger" doc:id="0884798d-c575-4734-8f8c-9922adec1144" />
 		<set-payload value="#['service 1 at ' ++ now() as String]" doc:name="service 1 content" doc:id="0bd6dda5-e712-4fbc-b280-34297c449063" mimeType="text/plain" encoding="UTF-8"/>
 	</flow>
 	
-	<flow name="mule-coap-multicast-service-2" doc:id="5e15e347-4976-4b63-9ebf-49ca8d45afd2" >
+	<flow name="mule-coap-multicast-service-2" doc:id="f8e98b07-cd7e-483a-8695-ec38c3b7b245" >
 		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Multicast-2" get="true" pathPattern="/resource1">
-			<coap:response responseCode="CONTENT" />
-			<coap:response-options/>
+			<coap:response  responseCode="CONTENT" />
 		</coap:listener>
-		<logger level="INFO" doc:name="Logger" doc:id="0a8ef49e-043b-4ae9-acc9-6d968239da29" />
-		<set-payload value="#['service 2 at ' ++ now() as String]" doc:name="service 2 content" doc:id="77cea44a-4a65-437e-a42c-5a143f2e89a4" mimeType="text/plain" encoding="UTF-8"/>
+		<logger level="INFO" doc:name="Logger" doc:id="5d977d99-f393-4cc5-a7f4-13c9dc01b53f" />
+		<set-payload value="#['service 2 at ' ++ now() as String]" doc:name="service 2 content" doc:id="33364db5-7cf2-444f-af05-0713ad00c899" mimeType="text/plain" encoding="UTF-8"/>
+	</flow>
+	
+	<flow name="mule-coap-multicast-service-3" doc:id="21290c27-8861-4706-b5b9-2c4be6c113ef" >
+		<coap:listener doc:name="Listener" config-ref="CoAP_Server_Multicast-3" get="true" pathPattern="/resource1">
+			<coap:response  responseCode="CONTENT" />
+		</coap:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="ce0512c2-5522-4250-ac66-0542918961fc" />
+		<set-payload value="#['service 3 at ' ++ now() as String]" doc:name="service 2 content" doc:id="c9e76463-3768-4411-8fc4-62c0221d6164" mimeType="text/plain" encoding="UTF-8"/>
 	</flow>
 
 </mule>

@@ -36,11 +36,23 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 		<http:listener doc:name="http://localhost:8081/*" doc:id="5eb4d3b1-9876-4411-9588-06ecb2300acb" config-ref="HTTP_Listener_config" path="/*"/>
 		<logger level="INFO" doc:name="Logger" doc:id="03d20f71-91f6-4922-98cd-a653b83a321c" />
 		<choice doc:name="Choice" doc:id="5c228394-e2b1-4397-ba68-7e4b0c83667a" >
-			<when expression="#[attributes.relativePath == '/gui/icon/icon.svg']">
-				<parse-template doc:name="gui/icon/icon.svg" doc:id="974ea8c2-0db6-4e85-9da9-758d86d1cda6" location="gui/icon/icon.svg" outputMimeType="image/svg+xml"/>
+			<when expression="#[attributes.relativePath == '/icon.svg']">
+				<parse-template doc:name="gui/icon/icon.svg" doc:id="21b5e1d1-a7db-4a75-92ca-3068b910f0a1" location="gui/icon/icon.svg" outputMimeType="image/svg+xml"/>
+			</when>
+			<when expression="#[attributes.relativePath == '/about']">
+				<parse-template doc:name="/about" doc:id="de94e061-2878-44d4-8439-dc9c54d2d64f" location="gui/about.html" outputMimeType="text/html"/>
+			</when>
+			<when expression="#[attributes.relativePath == '/multicast']">
+				<parse-template doc:name="/multicast" doc:id="ae4d2634-d827-4043-bb54-e6084e4627db" location="templates/multicast.html" outputMimeType="text/html"/>
+			</when>
+			<when expression="#[attributes.relativePath == '/observe']">
+				<parse-template doc:name="/observe" doc:id="670d5de5-9004-48a1-a727-3e7c39cfd273" location="templates/observe.html" outputMimeType="text/html"/>
+			</when>
+			<when expression="#[attributes.relativePath == '/simple']">
+				<parse-template doc:name="/simple" doc:id="b02da1cf-36a2-4084-8c8a-35aa2fbd5507" location="templates/simple.html" outputMimeType="text/html"/>
 			</when>
 			<otherwise >
-				<parse-template doc:name="gui/index.html" doc:id="102dd4a2-627b-43b1-b235-7b38d4569290" location="gui/index.html" outputMimeType="text/html"/>
+				<parse-template doc:name="gui/index.html" doc:id="f126521e-479c-4475-a580-4aa1d7e86e8c" location="gui/index.html" outputMimeType="text/html"/>
 			</otherwise>
 		</choice>
 	</flow>
