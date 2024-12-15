@@ -35,11 +35,18 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 			</coap:udp-endpoint>
 		</coap:endpoint>
 		<coap:resources >
-			<coap:resource resourceName="my_first_resource" get="true" put="true">
+			<coap:resource 
+				resourceName="my_first_resource" 
+				get="true" 
+				put="true">
 				<coap:core-info-config title="The first resource of this server." ct="0" />
-				<coap:sub-resources />
 			</coap:resource>
-			<coap:resource resourceName="my_second_resource" get="true" put="true" />
+			<coap:resource 
+				resourceName="my_second_resource" 
+				get="true" 
+				put="true">
+				<coap:core-info-config title="The second resource of this server." ct="0" />
+			</coap:resource>
 		</coap:resources>
 	</coap:server-config>
 	<os:object-store name="simple_server_store" doc:name="Object store" doc:id="180bd063-8eaf-4ec7-bda4-6024a6287d6b" persistent="false" />
@@ -52,12 +59,16 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<set-payload value="#[vars.content]" doc:name="return My first resource content" doc:id="2141667b-b605-451d-b357-f9fb56ef97de" mimeType="text/plain"/>
 	</flow>
 	<flow name="mule-coap-examples-server-first-put" doc:id="49b7681f-bc73-4d39-9952-a5fb03cf42f0" >
-		<coap:listener doc:name="listen to PUT requests on my first resource" config-ref="CoAP_Server" pathPattern="/my_first_resource" put="true">
-			<coap:response responseCode="CHANGED" />
+		<coap:listener doc:name="listen to PUT requests on my first resource" 
+			config-ref="CoAP_Server" 
+			pathPattern="/my_first_resource" 
+			put="true">
+			<coap:response 
+				responseCode="CHANGED" 
+				responsePayload="#[null]"/>
 		</coap:listener>
 		<logger level="INFO" doc:name="Log received request" doc:id="33ee581b-07b7-44ea-a574-1583af3c371a" />
 		<os:store doc:name="Store /my_first_resource content" doc:id="e587a7d5-0561-45bc-b72f-529f7164d825" key="/my_first_resource" objectStore="simple_server_store"/>
-		<set-payload doc:name="return empty content" doc:id="c4de94ee-cafc-43b5-a4c5-e29afff4e898" mimeType="text/plain" value="#[null]"/>
 	</flow>
 	<flow name="mule-coap-examples-server-second-get" doc:id="bc661800-aead-476d-8f74-3611a4a85762" >
 		<coap:listener doc:name="listen to GET requests on my second resource" config-ref="CoAP_Server" pathPattern="/my_second_resource" get="true">
