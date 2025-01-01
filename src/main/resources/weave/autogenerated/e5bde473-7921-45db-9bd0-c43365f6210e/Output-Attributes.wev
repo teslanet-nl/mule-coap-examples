@@ -1,0 +1,161 @@
+%dw 2.0
+
+type auto_e5bde473_7921_45db_9bd0_c43365f6210e_Output_Attributes = {|
+  clientError?: Boolean {"typeId": "boolean"}, 
+  localAddress?: String, 
+  locationUri?: String, 
+  noResponse?: Boolean {"typeId": "boolean"}, 
+  notification?: Boolean {"typeId": "boolean"}, 
+  remoteAddress?: String, 
+  requestCode?: String, 
+  requestHost?: String, 
+  requestOptions?: nl_teslanet_mule_connectors_coap_api_options_RequestOptionsAttributes {"typeAlias": "RequestOptionsAttributes",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.options.RequestOptionsAttributes",
+  "class": "nl.teslanet.mule.connectors.coap.api.options.RequestOptionsAttributes"}, 
+  requestPath?: String, 
+  requestPort?: Number, 
+  requestQuery?: String, 
+  requestScheme?: String, 
+  requestType?: String, 
+  requestUri?: String, 
+  responseCode?: String, 
+  responseOptions?: nl_teslanet_mule_connectors_coap_api_options_ResponseOptionsAttributes {"typeAlias": "ResponseOptionsAttributes",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.options.ResponseOptionsAttributes",
+  "class": "nl.teslanet.mule.connectors.coap.api.options.ResponseOptionsAttributes"}, 
+  responseType?: String, 
+  result?: ("NO_RESPONSE" | "CLIENT_ERROR" | "SERVER_ERROR" | "SUCCESS") {"typeId": "nl.teslanet.mule.connectors.coap.api.attributes.Result"}, 
+  serverError?: Boolean {"typeId": "boolean"}, 
+  success?: Boolean {"typeId": "boolean"}
+|} {"typeId": "nl.teslanet.mule.connectors.coap.api.attributes.CoapResponseAttributes",
+"typeAlias": "CoapResponseAttributes",
+"class": "nl.teslanet.mule.connectors.coap.api.attributes.CoapResponseAttributes"}
+type nl_teslanet_mule_connectors_coap_api_options_ResponseOptionsAttributes = {|
+  acceptableRequestSize?: Number, 
+  contentFormat?: Number, 
+  etag?: nl_teslanet_mule_connectors_coap_api_binary_BytesValue_55 {"typeAlias": "BytesValue",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue",
+  "class": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue"}, 
+  locationPath?: Array<String>, 
+  locationQuery?: Array<nl_teslanet_mule_connectors_coap_api_query_QueryParamAttribute_63 {"typeAlias": "QueryParamAttribute",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.query.QueryParamAttribute"}>, 
+  maxAge?: Number, 
+  observe?: Number, 
+  other?: Array<nl_teslanet_mule_connectors_coap_api_options_OtherOptionAttribute_69 {"class": "nl.teslanet.mule.connectors.coap.api.options.OtherOptionAttribute",
+  "typeAlias": "OtherOptionAttribute",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.options.OtherOptionAttribute"}>, 
+  responseSize?: Number
+|} {"typeAlias": "ResponseOptionsAttributes",
+"typeId": "nl.teslanet.mule.connectors.coap.api.options.ResponseOptionsAttributes",
+"class": "nl.teslanet.mule.connectors.coap.api.options.ResponseOptionsAttributes"}
+type nl_teslanet_mule_connectors_coap_api_options_OtherOptionAttribute_69 = {|
+  alias?: String, 
+  critical?: Boolean {"typeId": "boolean"}, 
+  empty?: Boolean {"typeId": "boolean"}, 
+  format?: ("EMPTY" | "INTEGER" | "OPAQUE" | "STRING") {"typeId": "nl.teslanet.mule.connectors.coap.api.options.OptionFormat"}, 
+  length?: Number, 
+  noCacheKey?: Boolean {"typeId": "boolean"}, 
+  number?: Number, 
+  unsafe?: Boolean {"typeId": "boolean"}, 
+  value?: Binary, 
+  valueAsHex?: String, 
+  valueAsNumber?: Number, 
+  valueAsString?: String
+|} {"class": "nl.teslanet.mule.connectors.coap.api.options.OtherOptionAttribute",
+"typeAlias": "OtherOptionAttribute",
+"typeId": "nl.teslanet.mule.connectors.coap.api.options.OtherOptionAttribute"}
+
+
+type nl_teslanet_mule_connectors_coap_api_binary_BytesValue_55 = {|
+  value?: Binary, 
+  valueAsHex?: String, 
+  valueAsNumber?: Number, 
+  valueAsString?: String
+|} {"typeAlias": "BytesValue",
+"typeId": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue",
+"class": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue"}
+
+
+type nl_teslanet_mule_connectors_coap_api_query_QueryParamAttribute_63 = {|
+  key?: String, 
+  value?: String
+|} {"typeAlias": "QueryParamAttribute",
+"typeId": "nl.teslanet.mule.connectors.coap.api.query.QueryParamAttribute"}
+
+
+
+
+type nl_teslanet_mule_connectors_coap_api_options_RequestOptionsAttributes = {|
+  accept?: Number, 
+  contentFormat?: Number, 
+  etags?: Array<nl_teslanet_mule_connectors_coap_api_binary_BytesValue {"typeAlias": "BytesValue",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue",
+  "class": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue"}>, 
+  ifExists?: Boolean {"typeId": "boolean"}, 
+  ifMatch?: Array<nl_teslanet_mule_connectors_coap_api_binary_BytesValue_16 {"typeAlias": "BytesValue",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue",
+  "class": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue"}>, 
+  ifNoneMatch?: Boolean {"typeId": "boolean"}, 
+  observe?: Number, 
+  other?: Array<nl_teslanet_mule_connectors_coap_api_options_OtherOptionAttribute {"class": "nl.teslanet.mule.connectors.coap.api.options.OtherOptionAttribute",
+  "typeAlias": "OtherOptionAttribute",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.options.OtherOptionAttribute"}>, 
+  provideResponseSize?: Boolean {"typeId": "boolean"}, 
+  proxyScheme?: String, 
+  proxyUri?: String, 
+  rquestSize?: Number, 
+  uriHost?: String, 
+  uriPath?: Array<String>, 
+  uriPort?: Number, 
+  uriQuery?: Array<nl_teslanet_mule_connectors_coap_api_query_QueryParamAttribute {"typeAlias": "QueryParamAttribute",
+  "typeId": "nl.teslanet.mule.connectors.coap.api.query.QueryParamAttribute"}>
+|} {"typeAlias": "RequestOptionsAttributes",
+"typeId": "nl.teslanet.mule.connectors.coap.api.options.RequestOptionsAttributes",
+"class": "nl.teslanet.mule.connectors.coap.api.options.RequestOptionsAttributes"}
+type nl_teslanet_mule_connectors_coap_api_binary_BytesValue_16 = {|
+  value?: Binary, 
+  valueAsHex?: String, 
+  valueAsNumber?: Number, 
+  valueAsString?: String
+|} {"typeAlias": "BytesValue",
+"typeId": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue",
+"class": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue"}
+
+
+type nl_teslanet_mule_connectors_coap_api_query_QueryParamAttribute = {|
+  key?: String, 
+  value?: String
+|} {"typeAlias": "QueryParamAttribute",
+"typeId": "nl.teslanet.mule.connectors.coap.api.query.QueryParamAttribute"}
+
+
+type nl_teslanet_mule_connectors_coap_api_options_OtherOptionAttribute = {|
+  alias?: String, 
+  critical?: Boolean {"typeId": "boolean"}, 
+  empty?: Boolean {"typeId": "boolean"}, 
+  format?: ("EMPTY" | "INTEGER" | "OPAQUE" | "STRING") {"typeId": "nl.teslanet.mule.connectors.coap.api.options.OptionFormat"}, 
+  length?: Number, 
+  noCacheKey?: Boolean {"typeId": "boolean"}, 
+  number?: Number, 
+  unsafe?: Boolean {"typeId": "boolean"}, 
+  value?: Binary, 
+  valueAsHex?: String, 
+  valueAsNumber?: Number, 
+  valueAsString?: String
+|} {"class": "nl.teslanet.mule.connectors.coap.api.options.OtherOptionAttribute",
+"typeAlias": "OtherOptionAttribute",
+"typeId": "nl.teslanet.mule.connectors.coap.api.options.OtherOptionAttribute"}
+
+
+type nl_teslanet_mule_connectors_coap_api_binary_BytesValue = {|
+  value?: Binary, 
+  valueAsHex?: String, 
+  valueAsNumber?: Number, 
+  valueAsString?: String
+|} {"typeAlias": "BytesValue",
+"typeId": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue",
+"class": "nl.teslanet.mule.connectors.coap.api.binary.BytesValue"}
+
+
+
+
+

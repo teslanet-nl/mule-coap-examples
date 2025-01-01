@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_e5bde473_7921_45db_9bd0_c43365f6210e_Output_Variables_responseCode = Any
+

@@ -57,9 +57,9 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<app.runtime>4.7.1</app.runtime>
-		<mule.maven.plugin.version>4.3.0</mule.maven.plugin.version>
-		<mule.coap.connector.version>3.0.0-RC1</mule.coap.connector.version>
+		<app.runtime>4.8.1</app.runtime>
+		<mule.maven.plugin.version>4.3.1</mule.maven.plugin.version>
+		<mule.coap.connector.version>3.0.1</mule.coap.connector.version>
 	</properties>
 
 	<build>
@@ -80,6 +80,12 @@
 
 	<dependencies>
 		<dependency>
+			<groupId>org.mule.connectors</groupId>
+			<artifactId>mule-objectstore-connector</artifactId>
+			<version>1.2.2</version>
+			<classifier>mule-plugin</classifier>
+		</dependency>
+		<dependency>
 			<groupId>nl.teslanet.mule.connectors</groupId>
 			<artifactId>mule-coap-connector</artifactId>
 			<version>${mule.coap.connector.version}</version>
@@ -87,20 +93,14 @@
 		</dependency>
 		<dependency>
 			<groupId>org.mule.connectors</groupId>
-			<artifactId>mule-objectstore-connector</artifactId>
-			<version>1.2.2</version>
+			<artifactId>mule-http-connector</artifactId>
+			<version>1.10.3</version>
 			<classifier>mule-plugin</classifier>
 		</dependency>
 		<dependency>
 			<groupId>org.mule.connectors</groupId>
 			<artifactId>mule-sockets-connector</artifactId>
-			<version>1.2.4</version>
-			<classifier>mule-plugin</classifier>
-		</dependency>
-		<dependency>
-			<groupId>org.mule.connectors</groupId>
-			<artifactId>mule-http-connector</artifactId>
-			<version>1.10.0</version>
+			<version>1.2.5</version>
 			<classifier>mule-plugin</classifier>
 		</dependency>
 	</dependencies>

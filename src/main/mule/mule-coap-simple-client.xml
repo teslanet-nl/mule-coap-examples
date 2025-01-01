@@ -52,14 +52,14 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 	</coap:udp-endpoint>
 	
 	<flow name="mule-coap-simple-client-cloud_get" doc:id="15f27a3e-fe9b-457a-b2e3-ad19293558e5" >
-        <http:listener doc:name="Listener" doc:id="83a19992-b9ef-47b3-bfc0-bc0f5931ed6f" config-ref="HTTP_Listener_config" path="/simple/cloud_get"/>
+        <http:listener doc:name="/simple/cloud_get" doc:id="83a19992-b9ef-47b3-bfc0-bc0f5931ed6f" config-ref="HTTP_Listener_config" path="/simple/cloud_get"/>
 		<coap:request  requestCode="GET" doc:name="GET eclipseprojects test" config-ref="CoAP_Client"  type="CONFIRMABLE" host="californium.eclipseprojects.io" port="5683" path="/test"/>
         <logger level="INFO" doc:name="Log CoAP response" doc:id="70b8860d-c44f-4db4-8e74-2b6f0d8639aa" />
 		<flow-ref doc:name="set result" doc:id="6110c608-bc13-480b-8aa7-c0a50ee2074f" name="mule-coap-simple-client-response"/>
     </flow>
     
 	<flow name="mule-coap-simple-client-cloud_put" doc:id="450a6cf2-ea98-4d33-801f-35595ab04eac" >
-        <http:listener doc:name="Listener" doc:id="2e15777b-f266-48c1-8bcd-7ff45e93781e" config-ref="HTTP_Listener_config" path="/simple/cloud_get"/>
+        <http:listener doc:name="/simple/cloud_put" doc:id="2e15777b-f266-48c1-8bcd-7ff45e93781e" config-ref="HTTP_Listener_config" path="/simple/cloud_put"/>
 		<set-payload value="TEST" doc:name="Set payload to put" doc:id="e572f7da-5839-4b7b-ab46-64ee45b4c57f" />
 		<coap:request  
 			doc:name="PUT eclipseprojects test" 
