@@ -4,7 +4,7 @@
  * #%L
  * Mule CoAP Connector examples
  * %%
- * Copyright (C) 2022 - 2024 (teslanet.nl) Rogier Cobben
+ * Copyright (C) 2022 - 2025 (teslanet.nl) Rogier Cobben
  * 
  * Contributors:
  *     (teslanet.nl) Rogier Cobben - initial creation
@@ -59,7 +59,7 @@
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<app.runtime>4.8.1</app.runtime>
 		<mule.maven.plugin.version>4.3.1</mule.maven.plugin.version>
-		<mule.coap.connector.version>3.0.1</mule.coap.connector.version>
+		<mule.coap.connector.version>3.1.0</mule.coap.connector.version>
 	</properties>
 
 	<build>
@@ -74,6 +74,26 @@
 				<artifactId>mule-maven-plugin</artifactId>
 				<version>${mule.maven.plugin.version}</version>
 				<extensions>true</extensions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-gpg-plugin</artifactId>
+				<version>3.2.7</version>
+				<executions>
+					<execution>
+						<id>sign-artifacts</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>sign</goal>
+						</goals>
+						<configuration>
+							<gpgArguments>
+								<arg>--pinentry-mode</arg>
+								<arg>loopback</arg>
+							</gpgArguments>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
@@ -106,12 +126,6 @@
 	</dependencies>
 
 	<repositories>
-		<!--repository>
-			<id>anypoint-exchange-v3</id>
-			<name>Anypoint Exchange</name>
-			<url>https://maven.anypoint.mulesoft.com/api/v3/maven</url>
-			<layout>default</layout>
-		</repository-->
 		<repository>
 			<id>mulesoft-releases</id>
 			<name>MuleSoft Releases Repository</name>

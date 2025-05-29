@@ -83,7 +83,7 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 
 	<flow name="mule-coap-simple-client-my_second_resource_get" doc:id="895830d1-26e6-44af-85c4-b2711b9172e9" >
     	<http:listener doc:name="Listener" doc:id="a4b7cd76-8028-4f42-a581-5569d1e1a33b" config-ref="HTTP_Listener_config" path="/simple/*"/>
-		<coap:request  requestCode="GET" doc:name="GET /my_second_resource" config-ref="CoAP_Client" path="/simple/my_second_resource_get"  />
+		<coap:request  requestCode="GET" doc:name="GET /my_second_resource" config-ref="CoAP_Client" path="/my_second_resource"  />
         <logger level="INFO" doc:name="Log response" doc:id="ab715426-ec94-4e62-9fb9-108ad096c65e" />
 		<flow-ref doc:name="set result" doc:id="a85515e7-fa9d-47e5-8fc4-0e71b4ddd091" name="mule-coap-simple-client-response" />
     </flow>

@@ -28,6 +28,7 @@
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd
 http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+
 	<coap:server-config name="CoAP_Server" doc:name="CoAP Server" >
 		<coap:endpoint >
 			<coap:udp-endpoint >
@@ -49,7 +50,9 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 			</coap:resource>
 		</coap:resources>
 	</coap:server-config>
+	
 	<os:object-store name="simple_server_store" doc:name="Object store" doc:id="180bd063-8eaf-4ec7-bda4-6024a6287d6b" persistent="false" />
+	
 	<flow name="mule-coap-examples-server-first-get" doc:id="8eda1f07-4639-476d-bd29-a69501874da7" >
 		<coap:listener doc:name="listen to GET requests on my first resource" config-ref="CoAP_Server" pathPattern="/my_first_resource" get="true"/>
 		<logger level="INFO" doc:name="Log received request" doc:id="482c7e64-f578-4f6d-b806-707216c2550b" />
@@ -58,6 +61,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		</os:retrieve>
 		<set-payload value="#[vars.content]" doc:name="return My first resource content" doc:id="2141667b-b605-451d-b357-f9fb56ef97de" mimeType="text/plain"/>
 	</flow>
+	
 	<flow name="mule-coap-examples-server-first-put" doc:id="49b7681f-bc73-4d39-9952-a5fb03cf42f0" >
 		<coap:listener doc:name="listen to PUT requests on my first resource" 
 			config-ref="CoAP_Server" 
@@ -70,6 +74,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<logger level="INFO" doc:name="Log received request" doc:id="33ee581b-07b7-44ea-a574-1583af3c371a" />
 		<os:store doc:name="Store /my_first_resource content" doc:id="e587a7d5-0561-45bc-b72f-529f7164d825" key="/my_first_resource" objectStore="simple_server_store"/>
 	</flow>
+	
 	<flow name="mule-coap-examples-server-second-get" doc:id="bc661800-aead-476d-8f74-3611a4a85762" >
 		<coap:listener doc:name="listen to GET requests on my second resource" config-ref="CoAP_Server" pathPattern="/my_second_resource" get="true">
 			<coap:response responseCode="CONTENT" />
@@ -78,8 +83,9 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<os:retrieve doc:name="Retrieve /my_second_resource" doc:id="090c1211-df83-465d-a4a8-d8413307dd09" key="/my_second_resource" objectStore="simple_server_store" target="content">
 			<os:default-value><![CDATA[#['empty']]]></os:default-value>
 		</os:retrieve>
-		<set-payload value="#[vars.content]" doc:name="return My first resource content" doc:id="59d4104d-ed2b-4c82-bafa-a3a73df0ee54" mimeType="text/plain"/>
+		<set-payload value="#[vars.content]" doc:name="return My second resource content" doc:id="59d4104d-ed2b-4c82-bafa-a3a73df0ee54" mimeType="text/plain"/>
 	</flow>
+	
 	<flow name="mule-coap-examples-server-second-put" doc:id="37109b0a-22f5-4c7a-aced-4ecfc531f587" >
 		<coap:listener doc:name="listen to PUT requests on my second resource" config-ref="CoAP_Server" pathPattern="/my_second_resource" put="true">
 			<coap:response responseCode="CHANGED" />
