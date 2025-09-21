@@ -4,7 +4,7 @@
  * #%L
  * Mule CoAP Connector examples
  * %%
- * Copyright (C) 2024 (teslanet.nl) Rogier Cobben
+ * Copyright (C) 2024 - 2025 (teslanet.nl) Rogier Cobben
  * 
  * Contributors:
  *     (teslanet.nl) Rogier Cobben - initial creation
@@ -23,9 +23,11 @@
  * #L%
  */ 
  -->
-<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core"
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns="http://www.mulesoft.org/schema/mule/core"
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
 	
 	<coap:global-config name="coap_config">
@@ -67,36 +69,12 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 						<coap:accept-other-option alias="myOption4"/>
 						<coap:accept-other-option alias="myCriticalOption5"/>
 						<coap:accept-other-option alias="myOption6"/>
-						<coap:accept-other-option alias="myIgnoredOption8"/>
 						<coap:accept-other-option alias="myMultiOption10"/>
 					</coap:accept-other-options>
 				</coap:option-params>
 			</coap:udp-endpoint>
 		</coap:endpoint>
 	</coap:client-config>
-	
-
-	<flow name="mule-coap-otheroption-request" doc:id="f84c0523-1266-41a5-9b9d-916c92a7115a" initialState="started">
-		<coap:listener doc:name="Listener" config-ref="CoAP_Server_OtherOption" post="true" pathPattern="/do_request"/>
-		<coap:request doc:name="Request with other options" config-ref="CoAP_Client_OtherOption" requestCode="GET" path="/resource1_with_otheroptions">		
-				<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
-			<coap:other-options >
-					<coap:other-option alias="myOption4" value="#['optionX']" />
-					<coap:other-option alias="myCriticalOption5" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('0a')]" />
-					<coap:other-option alias="myOption6" value="#[6]" />
-					<coap:other-option alias="myIgnoredOption8"  value="#['ignored option']" />
-					<coap:other-option alias="myMultiOption10" value="#[1]" />
-					<coap:other-option alias="myMultiOption10" value="#[2]" />
-					<coap:other-option alias="myMultiOption10" value="#[3]" />
-				</coap:other-options>
-		</coap:request>
-		<logger level="INFO" doc:name="Logger" doc:id="1004a0f5-1f66-43a3-8ff8-1f4c0d70b8d9" />
-		<set-variable value="#[%dw 2.0 import * from dw::core::Binaries ---&#10;[ &#10;  { &#10;  	alias: 'myOption4',&#10;    value: 'valueX'&#10;   },&#10;  { &#10;  	alias: 'myCriticalOption5',&#10;    value:  fromHex('0a0b3f')&#10;   },&#10;  { &#10;  	alias: 'myOption6',&#10;    value: 6&#10;  },&#10;  { &#10;  	alias: 'myIgnoredOption8',&#10;    value: 'ignored option'&#10;  },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 11&#10;   },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 22&#10;   },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 33&#10;  }&#10;]]" doc:name="set other options" doc:id="dff4d7de-d6bc-41ea-a434-8f953878e459" variableName="others"/>
-		<coap:request  requestCode="GET" doc:name="Request with prepared other options" config-ref="CoAP_Client_OtherOption" path="/resource2_with_otheroptions"  otherOptions="#[vars.others]">
-			<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
-		</coap:request>
-		<logger level="INFO" doc:name="Logger" doc:id="f6853643-5c76-4c1d-b472-3fd691cb1c53"/>
-	</flow>
 	
 	<flow name="mule-coap-otheroption-service-resource1" doc:id="7ad4d237-f45f-4abd-b934-8bf4794f7875">
 		<coap:listener doc:name="Respond with other options" config-ref="CoAP_Server_OtherOption" get="true" pathPattern="/resource1_with_otheroptions">
@@ -105,6 +83,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
                     <coap:other-option alias="myOption4" value="#[vars.option4value]" />
 					<coap:other-option alias="myCriticalOption5" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('1b2c3d')]" />
 					<coap:other-option alias="myOption6" value="#[66]" />
+                    <coap:other-option alias="myIgnoredOption8" value="#['this will be ignored']" />
                     <coap:other-option alias="myMultiOption10" value="#[4]" />
                     <coap:other-option alias="myMultiOption10" value="#[5]" />
 			        <coap:other-option alias="myMultiOption10" value="#[6]" />
@@ -139,5 +118,49 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		<set-payload value="resource1 content" doc:name="resource1 content" doc:id="da118464-6d65-4aa2-a305-f92acd60470f" mimeType="text/plain" encoding="UTF-8"/>
 		<set-variable value="#[%dw 2.0 import * from dw::core::Binaries ---&#10;[ &#10;  { &#10;  	alias: 'myOption4',&#10;    value: 'valueZ'&#10;   },&#10;  { &#10;  	alias: 'myCriticalOption5',&#10;    value:  fromHex('023a')&#10;   },&#10;  { &#10;  	alias: 'myOption6',&#10;    value: 156&#10;  },&#10;  { &#10;  	alias: 'myIgnoredOption8',&#10;    value: 'ignored option 8'&#10;  },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 111&#10;   },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 222&#10;   },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 333&#10;  }&#10;]]" doc:name="set other options" doc:id="09ea4b4e-1ac4-47a9-b930-fdc5ad52759d" variableName="others"/>
 	</flow>
+	
+	<flow name="mule-coap-otheroption-client-resource_put" doc:id="871926fe-361b-4f6b-9a0b-aab1b4a0df0d" >
+    	<http:listener doc:name="Listener" doc:id="e329dd67-4216-4c37-915b-f83f679b6e41" config-ref="HTTP_Listener_config" path="/otheroption/resource1_put"/>
+		<coap:request doc:name="Request with other options" config-ref="CoAP_Client_OtherOption" requestCode="GET" path="/resource1_with_otheroptions">		
+				<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
+			<coap:other-options >
+					<coap:other-option alias="myOption4" value="#['optionX']" />
+					<coap:other-option alias="myCriticalOption5" value="#[%dw 2.0 import * from dw::core::Binaries --- fromHex('0a')]" />
+					<coap:other-option alias="myOption6" value="#[6]" />
+					<coap:other-option alias="myIgnoredOption8"  value="#['ignored option']" />
+					<coap:other-option alias="myMultiOption10" value="#[1]" />
+					<coap:other-option alias="myMultiOption10" value="#[2]" />
+					<coap:other-option alias="myMultiOption10" value="#[3]" />
+				</coap:other-options>
+		</coap:request>
+        <logger level="INFO" doc:name="Log response" doc:id="7f87bcbb-0394-4568-be11-49d8dd8e4d79" />
+		<flow-ref doc:name="set result" doc:id="b3aeb004-3c68-412b-a4ac-e127cb871003" name="mule-coap-otheroption-client-response"/>
+    </flow>
+
+	<flow name="mule-coap-otheroption-client-resource2_put" doc:id="300c4a70-717e-4104-b17d-152d70ed3a98" >
+    	<http:listener doc:name="Listener" doc:id="a7c9c6c1-5478-44b6-ac39-0b6838951f51" config-ref="HTTP_Listener_config" path="/otheroption/resource2_put"/>
+		<set-variable value="#[%dw 2.0 import * from dw::core::Binaries ---&#10;[ &#10;  { &#10;  	alias: 'myOption4',&#10;    value: 'valueX'&#10;   },&#10;  { &#10;  	alias: 'myCriticalOption5',&#10;    value:  fromHex('0a0b3f')&#10;   },&#10;  { &#10;  	alias: 'myOption6',&#10;    value: 6&#10;  },&#10;  { &#10;  	alias: 'myIgnoredOption8',&#10;    value: 'ignored option 8'&#10;  },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 11&#10;   },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 22&#10;   },&#10;  { &#10;  	alias: 'myMultiOption10',&#10;    value: 33&#10;  }&#10;]]" doc:name="set other options" doc:id="a718e29f-5d61-47fb-b567-d76a8f7819c5" variableName="others"/>
+		<coap:request  requestCode="GET" doc:name="Request with prepared other options" config-ref="CoAP_Client_OtherOption" path="/resource2_with_otheroptions"  otherOptions="#[vars.others]">
+			<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
+		</coap:request>
+		<logger level="INFO" doc:name="Log response" doc:id="48210916-2bb0-486b-ac8d-8bec7617fd3a" />
+		<flow-ref doc:name="set result" doc:id="59e0a020-641e-4b18-b195-704e3f514d9e" name="mule-coap-otheroption-client-response" />
+    </flow>
+   
+	<sub-flow name="mule-coap-otheroption-client-response" doc:id="a0c76fd3-41b1-4628-bcda-af0e544c72ce" >
+		<set-variable value="#[attributes.responseCode default '']" doc:name="Set otherOptions" doc:id="33f781a8-09f9-4e86-bb18-804ffd2c2232" variableName="responseCode" mimeType="text/plain"/>
+		<set-variable value="#['']" doc:name="Set request otherOptions" doc:id="f98ede0c-ace9-474b-a5b7-fcd9571a9c95" variableName="requestOtherOptions" mimeType="text/plain" />
+		<foreach doc:name="For Each option" doc:id="23f43e23-093c-4e57-819f-aca22d7295a1" collection="#[attributes.requestOptions.other]">
+			<set-variable value="#['&lt;tr&gt;&lt;td&gt;' ++ payload.alias ++ '&lt;/td&gt;&lt;td&gt;' ++ payload.format ++ '&lt;/td&gt;&lt;td&gt;' ++ payload.valueAsHex ++ '&lt;/td&gt;&lt;/tr&gt;']" doc:name="Set row" doc:id="a26a4869-e114-4335-b54e-0281bdcafb32" variableName="row" mimeType="text/plain" />
+			<set-variable value="#[vars.requestOtherOptions ++ vars.row]" doc:name="add row to otherOptions" doc:id="b18b89b2-c95e-4f75-879e-75955c29d607" variableName="requestOtherOptions" mimeType="text/plain" />
+		</foreach>
+		<set-variable value="#['']" doc:name="Set response otherOptions" doc:id="95be967d-7762-42dd-893d-86377d3e18e0" variableName="responseOtherOptions" mimeType="text/plain" />
+		<foreach doc:name="For Each option" doc:id="9d274596-33b8-4dcd-85ff-9da3e15251e5" collection="#[attributes.responseOptions.other]">
+			<set-variable value="#['&lt;tr&gt;&lt;td&gt;' ++ payload.alias ++ '&lt;/td&gt;&lt;td&gt;' ++ payload.format ++ '&lt;/td&gt;&lt;td&gt;' ++ payload.valueAsHex ++ '&lt;/td&gt;&lt;/tr&gt;']" doc:name="Set row" doc:id="1bcba1c3-d7eb-4b71-b245-3c55528fdf99" variableName="row" mimeType="text/plain" />
+			<set-variable value="#[vars.responseOtherOptions ++ vars.row]" doc:name="add row to otherOptions" doc:id="fc73b598-9759-4d6f-8c67-18afdf54a57d" variableName="responseOtherOptions" mimeType="text/plain" />
+		</foreach>
+		<parse-template doc:name="display results" doc:id="025ada80-c5e3-479b-b394-ab85fbfa347f" outputMimeType="text/html" location="templates/otheroption.html">
+		</parse-template>
+	</sub-flow>
 	
 </mule>

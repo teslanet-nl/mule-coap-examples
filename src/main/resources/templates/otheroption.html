@@ -1,0 +1,56 @@
+<html>
+  <header>
+    <title>Other option usage examples</title>
+    <link rel="icon" type="image/svg" href="/gui/icon/icon.svg">
+    <style>
+      body {background-color: white;}
+      h1   {color: black;}
+      p    {color: black;}
+      input { display:inline; }
+    </style>
+    </header>
+<body>
+  <h3>Other option usage examples</h3>
+  <p>
+    PUT requests with other options. 
+    Two examples show different ways how to set options.
+  </p>
+  <h4>Request:</h4>
+  <p><code>PUT coap://127.0.0.1:5691/resource1_with_otheroptions</code>
+    <form action="/otheroption/resource1_put">
+      <input type="submit" value="Put resource1">
+    </form>   
+  </p>
+  <p><code>PUT coap://127.0.0.1:5691/resource2_with_otheroptions</code>
+    <form action="/otheroption/resource2_put">
+      <input type="submit" value="Put resource2">
+    </form>   
+  </p>
+  <h4>Response:</h4>
+  <p>
+  <pre><code>#[vars.responseCode]</code></pre>
+  </p>
+  <h5>Other request options:</h5>
+  <p>
+  <table>
+  <tr>
+    <th>alias</th>
+    <th>format</th>
+    <th>valueAsHex</th>
+  </tr>
+  #[vars.requestOtherOptions]
+  </table>
+  </p>
+  <h5>Other response options:</h5>
+  <p>
+  <table>
+  <tr>
+    <th>alias</th>
+    <th>format</th>
+    <th>valueAsHex</th>
+  </tr>
+  #[vars.responseOtherOptions]
+  </table>
+  </p>
+</body>
+</html>

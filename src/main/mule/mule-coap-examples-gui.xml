@@ -49,7 +49,10 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 				<parse-template doc:name="/observe" doc:id="670d5de5-9004-48a1-a727-3e7c39cfd273" location="templates/observe.html" outputMimeType="text/html"/>
 			</when>
 			<when expression="#[attributes.relativePath == '/simple']">
-				<parse-template doc:name="/simple" doc:id="b02da1cf-36a2-4084-8c8a-35aa2fbd5507" location="templates/simple.html" outputMimeType="text/html"/>
+				<parse-template doc:name="/simple" doc:id="0f5698d3-844e-4fc3-9a6a-48db9e1df099" location="templates/simple.html" outputMimeType="text/html"/>
+			</when>
+			<when expression="#[attributes.relativePath == '/otheroption']">
+				<parse-template doc:name="/otheroption" doc:id="536f76d4-9082-4b30-8845-a952a80cc197" location="templates/otheroption.html" outputMimeType="text/html"/>
 			</when>
 			<otherwise >
 				<parse-template doc:name="gui/index.html" doc:id="f126521e-479c-4475-a580-4aa1d7e86e8c" location="gui/index.html" outputMimeType="text/html"/>
