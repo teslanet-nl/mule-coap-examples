@@ -1,175 +1,215 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-/*-
- * #%L
- * Mule CoAP Connector examples
- * %%
- * Copyright (C) 2024 (teslanet.nl) Rogier Cobben
- * 
- * Contributors:
- *     (teslanet.nl) Rogier Cobben - initial creation
- * %%
- * This program and the accompanying materials are made available under the
- * terms of the Eclipse Public License 2.0 which is available at
- * http://www.eclipse.org/legal/epl-2.0.
- * 
- * This Source Code may also be made available under the following Secondary
- * Licenses when the conditions for such availability set forth in the Eclipse
- * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
- * with the GNU Classpath Exception which is
- * available at https://www.gnu.org/software/classpath/license.html.
- * 
- * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
- * #L%
- */ 
- -->
+  #%L
+  Mule CoAP Connector examples
+  %%
+  Copyright (C) 2024 - 2025 (teslanet.nl) Rogier Cobben
+  
+  Contributors:
+      (teslanet.nl) Rogier Cobben - initial creation
+  %%
+  This program and the accompanying materials are made available under the
+  terms of the Eclipse Public License 2.0 which is available at
+  http://www.eclipse.org/legal/epl-2.0.
+  
+  This Source Code may also be made available under the following Secondary
+  Licenses when the conditions for such availability set forth in the Eclipse
+  Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+  with the GNU Classpath Exception which is
+  available at https://www.gnu.org/software/classpath/license.html.
+  
+  SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+  #L%
+  -->
 <mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
-	xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:coap="http://www.teslanet.nl/schema/mule/coap"
-	xmlns="http://www.mulesoft.org/schema/mule/core"
-	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+    xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:coap="http://www.teslanet.nl/schema/mule/coap"
+    xmlns="http://www.mulesoft.org/schema/mule/core"
+    xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd
 http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
-	<coap:server-config name="CoAP_Server_EntityTag" doc:name="CoAP Server" >
-		<coap:endpoint >
-			<coap:udp-endpoint logTraffic="true">
-				<coap:socket-params bindToPort="5685" />
-				<coap:notification-params />
-			</coap:udp-endpoint>
-		</coap:endpoint>
-		<coap:resources >
-			<coap:resource resourceName="my_resource" get="true" put="true" observable="true" post="true"/>
-		</coap:resources>
-	</coap:server-config>
-	<os:object-store name="payload_store" doc:name="Object store" doc:id="d4af1dae-6c38-4570-a359-947a2029b1de" persistent="false" />
-	<os:object-store name="etag_store" doc:name="Object store" doc:id="64f71031-a62e-4bb5-8bf6-884ed8f9b26e" persistent="false" />
-	
-	<flow name="mule-coap-entitytag-gui" doc:id="76c02478-57c4-444a-a2ce-8995be80844e" >
+    <coap:server-config name="CoAP_Server_EntityTag" doc:name="CoAP Server" >
+        <coap:endpoint >
+            <coap:udp-endpoint logTraffic="true">
+                <coap:socket-params bindToPort="5685" />
+                <coap:notification-params />
+            </coap:udp-endpoint>
+        </coap:endpoint>
+        <coap:resources >
+            <coap:resource resourceName="parent">
+                <coap:new-sub-resource-config put="true" />
+            </coap:resource>
+        </coap:resources>
+    </coap:server-config>
+    <os:object-store name="etagserver_payload_store" doc:name="Object store" doc:id="d4af1dae-6c38-4570-a359-947a2029b1de" persistent="false" />
+    <os:object-store name="etagserver_etag_store" doc:name="ETag store" doc:id="64f71031-a62e-4bb5-8bf6-884ed8f9b26e" persistent="false" />
+    
+    <coap:client-config name="CoAP_Client_EntityTag" doc:name="CoAP Client" host="127.0.0.1" port="5685" throwExceptionOnErrorResponse="false">
+        <coap:endpoint >
+            <coap:udp-endpoint logTraffic="true" />
+        </coap:endpoint>
+    </coap:client-config>
+    <flow name="mule-coap-entitytag-gui" doc:id="76c02478-57c4-444a-a2ce-8995be80844e" >
         <http:listener doc:name="Listener" doc:id="2cb2fa55-d7b8-468a-ad29-99e9e4ba6935" config-ref="HTTP_Listener_config" path="/entitytag/*"/>
-		<choice doc:name="Choice" doc:id="371aa67c-7d40-46cf-9576-b3816e199566" >
-      <when expression="#[attributes.relativePath == '/entitytag/get']">
-				<coap:request  requestCode="GET" doc:name="GET eclipseprojects test" config-ref="CoAP_Client1"  />
-      </when>
-      <when expression="#[attributes.relativePath == '/entitytag/my_first_resource_get']">
-			<coap:request  requestCode="GET" doc:name="GET my_first_resource" config-ref="CoAP_Client" path="/my_first_resource"  />
-      </when>
-      <when expression="#[attributes.relativePath == '/entitytag/my_second_resource_get']">
-			<coap:request  requestCode="GET" doc:name="GET /my_second_resource" config-ref="CoAP_Client" path="/my_second_resource"  />
-      </when>
-      <when expression="#[attributes.relativePath == '/entitytag/my_first_resource_put']">
-        <set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="2ed97191-f107-434d-afe9-c5cb42c2c4c6" variableName="putContent" />
-			<coap:request doc:name="PUT my_first_resource" config-ref="CoAP_Client" requestCode="PUT" path="/my_first_resource">
-          		<coap:request-payload><![CDATA[#[vars.putContent]]]></coap:request-payload>
-          	</coap:request>
-      </when>
-      <when expression="#[attributes.relativePath == '/entitytag/my_second_resource_put']">
-        <set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="b6bd5551-97fe-4074-84f9-ee4262036f9d" variableName="putContent"/>
-        <coap:request doc:name="PUT my_second_resource" config-ref="CoAP_Client" requestCode="PUT" path="/my_second_resource">
-          <coap:request-payload><![CDATA[#[vars.putContent]]]></coap:request-payload>
-		</coap:request>
-			</when>
-		</choice>
+        <choice doc:name="Choice" doc:id="371aa67c-7d40-46cf-9576-b3816e199566" >
+          <when expression="#[attributes.relativePath == '/entitytag/get']">
+                    <set-variable value="#[attributes.queryParams.resource]" doc:name="Set resource" doc:id="43a568cf-5cab-4b5b-b899-54e758a5a8a6" variableName="resource" mimeType="text/plain"/>
+                    <choice doc:name="etag option present" doc:id="366f56a1-ac1f-4f94-bd82-5d47620fa33c" >
+                        <when expression="#[not isEmpty( attributes.queryParams.etag )]">
+                            <choice doc:name="etag is Number" doc:id="49911d67-96c8-49ee-9384-7d37837d0d0e">
+                            <when expression="#[attributes.queryParams.etag matches(/^[0-9 ]+$/)]">
+                                <coap:set-option-value doc:name="Set option value" fromNumber="#[attributes.queryParams.etag as Number]" target="etag" />
+                            </when>
+                            <otherwise>
+                                <coap:set-option-value doc:name="Set option value" target="etag" fromString="#[attributes.queryParams.etag as String]" />
+                            </otherwise>
+                        </choice>
+                        <coap:request requestCode="GET" doc:name="GET resource with etag" config-ref="CoAP_Client_EntityTag" path="#['/parent/' ++ ( vars.resource default '' )]">
+                        <coap:request-payload><![CDATA[#[null]]]></coap:request-payload>
+                            <coap:entity-tag-options >
+                                <coap:entity-tag value="#[vars.etag]" />
+                            </coap:entity-tag-options>
+                    </coap:request>
+                        </when>
+                        <otherwise >
+                            <coap:request requestCode="GET" doc:name="GET resource" config-ref="CoAP_Client_EntityTag" path="#['/parent/' ++ ( vars.resource default '' )]" >
+                            </coap:request>
+                        </otherwise>
+                    </choice>
+          </when>
+          <when expression="#[attributes.relativePath == '/entitytag/put']">
+            <set-variable value="#[attributes.queryParams.resource]" doc:name="Set resource" doc:id="4f3993f7-df8a-4311-a5e7-a405707038ab" variableName="resource" mimeType="text/plain" />
+                    <set-variable value="#[attributes.queryParams.requestPayload]" doc:name="Set putContent" doc:id="2ed97191-f107-434d-afe9-c5cb42c2c4c6" variableName="putContent" />
+                <choice doc:name="ifMatch option present" doc:id="991df566-e4bc-4fb2-894a-2b55c8b172f3" >
+                    <when expression="#[not isEmpty( attributes.queryParams.ifMatch )]" >
+                        <choice doc:name="ifMatch is Number" doc:id="a1fe2727-708e-4bf0-aa35-83157d263655">
+                            <when expression="#[attributes.queryParams.ifMatch matches(/^[0-9 ]+$/)]">
+                                <coap:set-option-value doc:name="Set option value" fromNumber="#[attributes.queryParams.ifMatch as Number]" target="ifMatch" />
+                            </when>
+                            <otherwise >
+                                <coap:set-option-value doc:name="Set option value" target="ifMatch" fromString="#[attributes.queryParams.ifMatch as String]"/>
+                                <logger level="INFO" doc:name="Logger" doc:id="67eaf2f7-0593-41c9-92f1-4208e25d9cd6" message="#[vars.ifMatch.valueAsString]"/>
+                            </otherwise>
+                        </choice>
+                        <coap:request requestCode="PUT" doc:name="PUT resource with ifMatch" config-ref="CoAP_Client_EntityTag" type="NON_CONFIRMABLE" path="#['/parent/' ++ ( vars.resource default '' )]" >
+                            <coap:request-payload ><![CDATA[#[vars.putContent]]]></coap:request-payload>
+                            <coap:if-match-options >
+                                <coap:entity-tag value="#[vars.ifMatch]" />
+                            </coap:if-match-options>
+                        </coap:request>
+                    </when>
+                    <otherwise >
+                        <coap:request doc:name="PUT resource" config-ref="CoAP_Client_EntityTag" requestCode="PUT" path="#['/parent/' ++ ( vars.resource default '' )]" type="NON_CONFIRMABLE">
+                      <coap:request-payload><![CDATA[#[vars.putContent]]]></coap:request-payload>
+                  </coap:request>
+                    </otherwise>
+                </choice>
+          </when>
+        </choice>
         <logger level="INFO" doc:name="Log response" doc:id="4ba879e1-7fb0-4055-a5dd-c844cb54a405" />
-		<set-variable value="#[attributes.responseCode default '']" doc:name="Set responseCode" doc:id="be218625-d1a9-48f2-84c9-dbfc8ac26092" variableName="responseCode" />
-		<set-variable doc:name="Set responsePayload" doc:id="9555ed3c-7617-451e-a2a9-43418df223a8" variableName="responsePayload" value="#[payload default '' as String]" />
-		<parse-template doc:name="display results" doc:id="3a9e2c05-9925-4e05-92f1-8f462c813c0a" outputMimeType="text/html" location="templates/entitytag.html">
-		</parse-template>
-    </flow>	
+        <set-variable value="#[attributes.responseCode default '']" doc:name="Set responseCode" doc:id="be218625-d1a9-48f2-84c9-dbfc8ac26092" variableName="responseCode" />
+        <set-variable value="#[attributes.responseOptions.etag.valueAsNumber]" doc:name="Set etag" doc:id="ae85b593-3340-48a0-a423-010bde4722e1" variableName="etag"/>
+        <set-variable doc:name="Set responsePayload" doc:id="9555ed3c-7617-451e-a2a9-43418df223a8" variableName="responsePayload" value="#[payload default '' as String]" />
+        <parse-template doc:name="display results" doc:id="3a9e2c05-9925-4e05-92f1-8f462c813c0a" outputMimeType="text/html" location="templates/entitytag.html">
+        </parse-template>
+    </flow>    
     
     <flow name="mule-coap-entitytag-get" doc:id="522569dd-ad66-4395-9fd9-0e6ce08f8323" >
-		<coap:listener doc:name="GET /*" config-ref="CoAP_Server_EntityTag" get="true">
-			<coap:response responseCode="#[vars.responseCode]"
-			maxAge="30" contentFormat="#[0]" entityTagValue="#[vars.etag]"/>
-		</coap:listener>
-		<flow-ref doc:name="log request" doc:id="7be70d5c-8220-472d-841b-e16d84729380" name="mule-coap-entitytag-logrequest" />
-		<set-variable value="#[attributes.requestPath]" doc:name="resourcepath" doc:id="2d001113-4cdd-409d-93c6-a8e81d94b720" variableName="resourcepath"/>
-		<set-variable value="#[attributes.options.ifMatch]" doc:name="ifmatch" doc:id="85c65c8f-cfa2-4ac5-a585-1bb721d615a8" variableName="ifmatch"/>
-		<set-variable value="#[false]" doc:name="ifmatchhit" doc:id="65e95cc6-4f52-49fd-8aa6-45c777401cb5" variableName="ifmatchhit"/>
-		<os:contains doc:name="Contains" doc:id="ebf36b47-ea5b-4675-b255-77700138481c" key="#[vars.resourcepath]" target="content_available" objectStore="etag_store"/>
-		<choice doc:name="Choice" doc:id="45827a09-dd23-4992-b893-a6db65d8c886" >
-			<when expression="#[vars.content_available]">
-				<os:retrieve doc:name="Retrieve etag" doc:id="c5e38e65-d046-4abd-a220-7ce9001980f8" key="#[vars.resourcepath]" target="etag" objectStore="etag_store"/>
-			</when>
-			<otherwise>
-				<coap:set-option-value doc:name="Set option value" target="etag" fromNumber="1"/>
-			</otherwise>
-		</choice>
-		<foreach doc:name="For Each" doc:id="84f51cfe-5afa-4254-bf65-d0dd56f173d2" collection="#[vars.ifmatch default []]">
-			<choice doc:name="etag match" doc:id="c25d2804-a73e-4ff9-b229-23af4a9bf358" >
-				<when expression="#[payload == vars.etag]">
-					<set-variable value="#[true]" doc:name="ifmatchhit" doc:id="6ed4b8e2-02bd-4eb5-adeb-73dad890527e" variableName="ifmatchhit"/>
-				</when>
-			</choice>
-		</foreach>
-		<choice doc:name="ifmatchhit" doc:id="fcc1ae1b-aba1-41ba-a88d-e63b7841e9da" >
-			<when expression="#[vars.ifmatchhit]">
-				<set-payload value="#[null]" doc:name="null" doc:id="67a9baef-b31f-4d47-9f45-ceec7e0d334a" />
-				<set-variable value="VALID" doc:name="responseCode VALID" doc:id="3550b919-f101-4ed4-b087-33e9b4cb0be4" variableName="responseCode" />
-			</when>
-			<otherwise >
-				<os:retrieve doc:name="Retrieve payload" doc:id="97ae6a97-de3f-4e44-b1c4-74444d370fbd" key="#[vars.resourcepath]" objectStore="payload_store">
-			<os:default-value><![CDATA[#[output application/octet-stream
+        <coap:listener doc:name="GET /*" config-ref="CoAP_Server_EntityTag" get="true">
+            <coap:response responseCode="#[vars.responseCode]"
+            maxAge="30" contentFormat="#[0]" entityTagValue="#[vars.etag]"/>
+        </coap:listener>
+        <flow-ref doc:name="log request" doc:id="7be70d5c-8220-472d-841b-e16d84729380" name="mule-coap-entitytag-logrequest" />
+        <set-variable value="#[attributes.requestPath]" doc:name="resourcepath" doc:id="2d001113-4cdd-409d-93c6-a8e81d94b720" variableName="resourcepath"/>
+        <set-variable value="#[attributes.requestOptions.etags]" doc:name="etags" doc:id="85c65c8f-cfa2-4ac5-a585-1bb721d615a8" variableName="etags"/>
+        <set-variable value="#[false]" doc:name="etagshit" doc:id="65e95cc6-4f52-49fd-8aa6-45c777401cb5" variableName="etagshit"/>
+        <os:retrieve doc:name="Retrieve etag" doc:id="c5e38e65-d046-4abd-a220-7ce9001980f8" key="#[vars.resourcepath]" target="etag" objectStore="etagserver_etag_store">
+                    <os:default-value><![CDATA[#['01']]]></os:default-value>
+                </os:retrieve>
+        <coap:set-option-value doc:name="Set etag" fromHex="#[vars.etag]" target="etag" />
+        <foreach doc:name="For Each" doc:id="84f51cfe-5afa-4254-bf65-d0dd56f173d2" collection="#[vars.etags default []]">
+            <choice doc:name="etag match" doc:id="c25d2804-a73e-4ff9-b229-23af4a9bf358" >
+                <when expression="#[payload == vars.etag]">
+                    <set-variable value="#[true]" doc:name="etagshit -&gt; true" doc:id="6ed4b8e2-02bd-4eb5-adeb-73dad890527e" variableName="etagshit"/>
+                </when>
+            </choice>
+        </foreach>
+        <choice doc:name="ifmatchhit" doc:id="fcc1ae1b-aba1-41ba-a88d-e63b7841e9da" >
+            <when expression="#[vars.etagshit]">
+                <set-payload value="#[null]" doc:name="null" doc:id="67a9baef-b31f-4d47-9f45-ceec7e0d334a" />
+                <set-variable value="VALID" doc:name="responseCode VALID" doc:id="3550b919-f101-4ed4-b087-33e9b4cb0be4" variableName="responseCode" />
+            </when>
+            <otherwise >
+                <os:retrieve doc:name="Retrieve payload" doc:id="97ae6a97-de3f-4e44-b1c4-74444d370fbd" key="#[vars.resourcepath]" objectStore="etagserver_payload_store">
+            <os:default-value><![CDATA[#[output application/octet-stream
 ---
 '' as Binary]]]></os:default-value>
-		</os:retrieve>
-				<set-variable value="CONTENT" doc:name="responseCode CONTENT" doc:id="3f103206-f724-40df-8919-746b22009589" variableName="responseCode" />
-			</otherwise>
-		</choice>
-		<logger level="INFO" doc:name="Logger" doc:id="c4ad9fe4-6190-46d3-a74a-ccea167834bb" message="#[vars.etag]"/>
-	</flow>
-	
-	<flow name="mule-coap-entitytag-put" doc:id="bed05e29-4f97-4f0e-ab54-5cc36f138350" >
-		<coap:listener doc:name="PUT /*" config-ref="CoAP_Server_EntityTag" put="true">
-			<coap:response />
-			
-		</coap:listener>
-		<flow-ref doc:name="mule-coap-entitytag-logrequest" doc:id="318bbe33-6041-45ce-9847-8ecda33df2c2" name="mule-coap-entitytag-logrequest"/>
-		<set-variable value="#[attributes.requestPath]" doc:name="resourcepath" doc:id="20f1f9ad-5d54-4da3-b2b1-5380ea42bd33" variableName="resourcepath"/>
-		<coap:set-option-value doc:name="etag" target="etag" fromNumber="#[now() as Number]" />
-		<os:store doc:name="etag" doc:id="19b22f87-cf49-4cf5-b127-24bb056161fa" key="#[vars.resourcepath]" objectStore="etag_store">
-			<os:value ><![CDATA[#[vars.etag]]]></os:value>
-		</os:store>
-		<os:store doc:name="payload" doc:id="a55b48b8-2f46-4bd4-a72c-19c023265679" key="#[vars.resourcepath]" objectStore="payload_store"/>
-		<coap:notify doc:name="resourcepath" config-ref="CoAP_Server_EntityTag" pathPattern="#[vars.resourcepath]"/>
-		<set-payload value="#[null]" doc:name="Set Payload" doc:id="9c0beb34-dddb-4b18-9104-1d3e4bc71ff5" />
-	</flow>
-	
-	<flow name="mule-coap-entitytag-post" doc:id="e5c4745d-f707-4c3a-a584-6d773be2fd8d" >
-		<coap:listener doc:name="POST /my_resource" config-ref="CoAP_Server_EntityTag" pathPattern="/my_resource" post="true" outputMimeType="text/plain">
-			<coap:response contentFormat="#[0]"/>
-		</coap:listener>
-		<flow-ref doc:name="mule-coap-entitytag-logrequest" doc:id="0f2e1549-c208-4e97-b948-e5a0f72d58bf" name="mule-coap-entitytag-logrequest"/>
-		<set-variable value="#[output text/plain --- ( attributes.requestPath default '' ) ++ '/' ++ ( payload as String default 'nieuw'  )]" doc:name="resourcepath" doc:id="85932df9-8ba6-48eb-bdcb-e040c92727bb" variableName="resourcepath" mimeType="text/plain"/>
-		<coap:set-option-value doc:name="etag" target="etag" fromNumber="#[now() as Number]" />
-		<os:store doc:name="etag" doc:id="08b34e82-e3da-4dfb-a509-6e8564737a49" key="#[vars.resourcepath]" objectStore="etag_store">
-			<os:value ><![CDATA[#[vars.etag]]]></os:value>
-		</os:store>
-		<os:store doc:name="my_resource_payload" doc:id="70ea230b-88a3-45a8-9181-26666fc7320b" key="#[vars.resourcepath]" objectStore="payload_store"/>
-		<coap:resource-exists doc:name="resourcepath" config-ref="CoAP_Server_EntityTag" pathPattern="#[vars.resourcepath]" target="exists"/>
-		<choice doc:name="if exists" doc:id="eb309ec4-77dc-43ad-8dd1-bf610d389cab" >
-			<when expression="#[vars.exists]">
-				<coap:notify doc:name="resourcepath" config-ref="CoAP_Server_EntityTag" pathPattern="#[vars.resourcepath]" />
-			</when>
-			<otherwise >
-				<coap:resource-add doc:name="resourcepath" config-ref="CoAP_Server_EntityTag" resourcePath="#[vars.resourcepath]" get="true" put="true" delete="true" observable="true">
-					<coap:core-info title="#['De' ++ vars.resourcepath ++ 'ŕesource']" ct="#[0]" rt="kind" />
-				</coap:resource-add>
-			</otherwise>
-		</choice>
-		<set-payload value="#[null]" doc:name="clear" doc:id="3d74c59a-dce9-4064-9d4e-3f10bbacf82e" />
-		<logger level="INFO" doc:name="etag" doc:id="74b8ef47-490e-44f4-b5a7-bca1a1b94a4b" message="#[%dw 2.0&#10;import toHex from dw::core::Binaries&#10;---&#10;'ETAG:' ++ ( toHex( vars.etag ) as String )]"/>
-	</flow>
-	
-	<flow name="mule-coap-entitytag-trigger-notify" doc:id="f7ca4dd3-0684-46b2-b544-64b60b609686" >
-		<scheduler doc:name="Scheduler" doc:id="1027aaa3-6977-416b-8c11-97b30092a287" >
-			<scheduling-strategy >
-				<fixed-frequency frequency="29" startDelay="20" timeUnit="SECONDS"/>
-			</scheduling-strategy>
-		</scheduler>
-		<coap:notify doc:name="all" config-ref="CoAP_Server_EntityTag" pathPattern="/*" />
-	</flow>
-	
-	<sub-flow name="mule-coap-entitytag-logrequest" doc:id="891c85f0-7e2c-408f-98d9-b57f444783a8" >
-		<logger level="INFO" doc:name="Logger" doc:id="ad402df8-f192-46f2-922c-32a07d9d5b69" message="#['Request=' ++ attributes.requestUri]"/>
-	</sub-flow>
+        </os:retrieve>
+                <set-variable value="CONTENT" doc:name="responseCode CONTENT" doc:id="3f103206-f724-40df-8919-746b22009589" variableName="responseCode" />
+            </otherwise>
+        </choice>
+        <logger level="INFO" doc:name="Logger" doc:id="c4ad9fe4-6190-46d3-a74a-ccea167834bb" message="#['ETAG:' ++ vars.etag.valueAsHex]"/>
+    </flow>
+    
+    <flow name="mule-coap-entitytag-put" doc:id="e5c4745d-f707-4c3a-a584-6d773be2fd8d" >
+        <coap:listener doc:name="PUT /parent/*" config-ref="CoAP_Server_EntityTag" pathPattern="/parent/*" outputMimeType="text/plain" put="true">
+            <coap:response contentFormat="#[0]" entityTagValue="#[vars.etag]" responseCode="#[vars.responseCode]"/>
+        </coap:listener>
+        <flow-ref doc:name="mule-coap-entitytag-logrequest" doc:id="0f2e1549-c208-4e97-b948-e5a0f72d58bf" name="mule-coap-entitytag-logrequest"/>
+        <set-variable value="#[output text/plain --- attributes.requestPath default '']" doc:name="resourcepath" doc:id="85932df9-8ba6-48eb-bdcb-e040c92727bb" variableName="resourcepath" mimeType="text/plain"/>
+        <os:retrieve doc:name="Retrieve etag" doc:id="d918ebe0-3e31-498d-9e5d-a2aad1e09ce0" key="#[vars.resourcepath]" objectStore="etagserver_etag_store" target="etag" >
+            <os:default-value ><![CDATA[#['01']]]></os:default-value>
+        </os:retrieve>
+        <coap:set-option-value doc:name="Set etag" fromHex="#[vars.etag]" target="etag" />
+        <set-variable value="#[attributes.requestOptions.ifMatch]" doc:name="ifMatch" doc:id="481df4d9-be7f-42b5-9e97-f5b06a46faca" variableName="ifMatch" />
+        <set-variable value="#[false]" doc:name="ifMatchHit" doc:id="373999a6-f9b1-48cc-86b4-27e1d84d92b0" variableName="ifMatchHit" />
+        <foreach doc:name="For Each" doc:id="19f0e95b-b588-449a-a889-b36581876f8e" collection="#[vars.ifMatch default []]">
+            <choice doc:name="etag match" doc:id="51ec74ae-28d0-4e32-8841-3ac82eb94ede">
+                <when expression="#[payload == vars.etag]">
+                    <set-variable value="#[true]" doc:name="ifMatchHit -&gt; true" doc:id="bc470565-3527-4af7-bc27-173df4a920d2" variableName="ifMatchHit" />
+                </when>
+            </choice>
+        </foreach>
+        <choice doc:name="Choice" doc:id="88952a72-3326-432b-a791-7145f06b927f" >
+            <when expression="#[vars.ifMatchHit or isEmpty( vars.ifMatch )]">
+                <coap:set-option-value doc:name="etag" target="etag" fromNumber="#[now() as Number]" />
+                <os:store doc:name="etag" doc:id="08b34e82-e3da-4dfb-a509-6e8564737a49" key="#[vars.resourcepath]" objectStore="etagserver_etag_store">
+            <os:value><![CDATA[#[vars.etag.valueAsHex]]]></os:value>
+        </os:store>
+                <os:store doc:name="my_resource_payload" doc:id="70ea230b-88a3-45a8-9181-26666fc7320b" key="#[vars.resourcepath]" objectStore="etagserver_payload_store" />
+                <coap:resource-exists doc:name="resourcepath" config-ref="CoAP_Server_EntityTag" pathPattern="#[vars.resourcepath]" target="exists" />
+                <choice doc:name="if exists" doc:id="eb309ec4-77dc-43ad-8dd1-bf610d389cab">
+            <when expression="#[vars.exists]">
+                <coap:notify doc:name="resourcepath" config-ref="CoAP_Server_EntityTag" pathPattern="#[vars.resourcepath]" />
+                <set-variable value="CHANGED" doc:name="Set responseCode CHANGED" doc:id="faf08c87-73a9-49c0-b40b-1bbad78b27cc" variableName="responseCode" />
+            </when>
+            <otherwise>
+                <coap:resource-add doc:name="resourcepath" config-ref="CoAP_Server_EntityTag" resourcePath="#[vars.resourcepath]" get="true" put="true" delete="true" observable="true">
+                    <coap:core-info title="#['De' ++ vars.resourcepath ++ 'ŕesource']" ct="#[0]" rt="kind" />
+                </coap:resource-add>
+                <set-variable value="CREATED" doc:name="Set responseCode CREATED" doc:id="6b322d9f-937e-450b-b251-a2e6e2b63141" variableName="responseCode" />
+            </otherwise>
+        </choice>
+            </when>
+            <otherwise >
+                <set-variable value="PRECONDITION_FAILED" doc:name="Set responseCode PRECONDITION_FAILED" doc:id="eb55e63c-6ed4-43e8-bd6d-9dd66381a136" variableName="responseCode" />
+                <set-variable value="#[null]" doc:name="no etag" doc:id="b6d5a5f5-b78d-4d18-b634-3e8e6687cadb" variableName="etag"/>
+            </otherwise>
+        </choice>
+        <set-payload value="#[null]" doc:name="clear" doc:id="3d74c59a-dce9-4064-9d4e-3f10bbacf82e" />
+        <logger level="INFO" doc:name="Logger" doc:id="07d682fb-da06-44fd-825f-0f3bf40120f6" message="#['ETAG:' ++ ( vars.etag.valueAsHex default 'none' )]" />
+    </flow>
+    
+    <flow name="mule-coap-entitytag-trigger-notify" doc:id="f7ca4dd3-0684-46b2-b544-64b60b609686" >
+        <scheduler doc:name="Scheduler" doc:id="1027aaa3-6977-416b-8c11-97b30092a287" >
+            <scheduling-strategy >
+                <fixed-frequency frequency="29" startDelay="20" timeUnit="SECONDS"/>
+            </scheduling-strategy>
+        </scheduler>
+        <coap:notify doc:name="all" config-ref="CoAP_Server_EntityTag" pathPattern="/parent/*" />
+    </flow>
+    
+    <sub-flow name="mule-coap-entitytag-logrequest" doc:id="891c85f0-7e2c-408f-98d9-b57f444783a8" >
+        <logger level="INFO" doc:name="Logger" doc:id="ad402df8-f192-46f2-922c-32a07d9d5b69" message="#['Request=' ++ attributes.requestUri]"/>
+    </sub-flow>
 </mule>
