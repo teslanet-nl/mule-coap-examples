@@ -7,7 +7,7 @@ The CoAP protocol is specified by [RFC7252 - Constrained Application Protocol](h
 This project contains examples that show how the connector can be used in _Mule 4_ applications to realize IoT solutions. 
 
 ## Mule supported versions
-Mule CoAP Connector v3 supports Mule 4.3+. This examples project assumes Mule 4.9 is used.
+Mule CoAP Connector v3 supports Mule 4.3+. This examples project uses Mule 4.9.
 
 ## Usage
 
@@ -23,7 +23,7 @@ The examples contained in the project are:
 - Simple request examples, showing basic CoAP operations like GET and PUT.
 - Observe resource examples, that demonstrate how clients are notified in an event-driven manner when CoAP resources on a server change.
 - Multicast example with a client sending a multicast request to which multiple servers respond.
-- Example of an entity tag that shows how CoAP clients and servers use entity tags to achieve efficiency and reliability.
+- Example of the use of entity tags that enable CoAP clients and servers to communicate efficiently and reliably.
 - Other Option example showing the use of custom header properties in CoAP messages.
 
 ## A simple CoAP client
@@ -33,3 +33,7 @@ The examples contained in the project are:
 ## A simple CoAP server
 
 ![simple server example](images/simple-server-example-1.png)
+
+## Mule CoAP examples user interface
+
+![examples user interface](images/gui-simple-request.png)
