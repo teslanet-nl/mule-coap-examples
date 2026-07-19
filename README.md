@@ -7,7 +7,7 @@ The CoAP protocol is specified by [RFC7252 - Constrained Application Protocol](h
 This project contains examples that show how the connector can be used in _Mule 4_ applications to realize IoT solutions. 
 
 ## Mule supported versions
-Mule CoAP Connector v3 supports Mule 4.3+. This examples project uses Mule 4.9.
+Mule CoAP Connector v3 supports Mule 4.3+. This examples project uses Mule 4.9, but can be converted to later versions with little effort.
 
 ## Usage
 
